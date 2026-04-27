@@ -47,6 +47,17 @@ class Paiement(models.Model):
         blank=True,
     )
 
+    TYPE_CHOICES = [
+        ("FORMATION", "Frais de formation"),
+        ("INSCRIPTION", "Frais d'inscription"),
+    ]
+    paiement_type = models.CharField(
+        max_length=20,
+        choices=TYPE_CHOICES,
+        default="FORMATION",
+        help_text="Type de paiement pour distinguer frais de formation et frais d'inscription",
+    )
+
     # ✅ montant_du peut être NULL à partir du 2ème paiement
     montant_du = models.DecimalField(
         max_digits=10,
@@ -87,10 +98,17 @@ class Paiement(models.Model):
         if self.etudiant and self.etudiant.filiere:
             self.formation = self.etudiant.filiere
 
-        reference_amount = self.frais.montant if self.frais_id else (self.formation.montant if self.formation_id else Decimal("0"))
+        if self.frais_id:
+            reference_amount = self.frais.montant
+        elif self.paiement_type == "INSCRIPTION":
+            reference_amount = self.formation.frais_inscription if self.formation_id else Decimal("0")
+        else:
+            reference_amount = self.formation.montant if self.formation_id else Decimal("0")
         existing_payments = Paiement.objects.filter(etudiant=self.etudiant)
         if self.frais_id:
             existing_payments = existing_payments.filter(frais=self.frais)
+        else:
+            existing_payments = existing_payments.filter(paiement_type=self.paiement_type)
 
         # Vérifier si c'est le premier paiement
         premier_paiement = not existing_payments.exclude(pk=self.pk).exists()

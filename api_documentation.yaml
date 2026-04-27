@@ -2,13 +2,7 @@ openapi: 3.0.3
 info:
   title: SmartCampus API
   version: 1.0.0
-  description: |
-    API pour la gestion des utilisateurs, rôles, programmes et modules.
-
-    Mise à jour du 1 avril 2026:
-    la documentation inclut désormais le module académique versionné en `/api/v2/`
-    avec la hiérarchie académique, les classes, les inscriptions, les évaluations,
-    les notes académiques, les frais, les paiements académiques et les emplois du temps par classe.
+  description: API pour la gestion des utilisateurs, rôles, programmes et modules.
 paths:
   /api/admin-api/protected/:
     get:
@@ -276,748 +270,6 @@ paths:
       responses:
         '204':
           description: No response body
-  /api/v2/facultes/:
-    get:
-      operationId: academique_facultes_list
-      tags:
-      - academique
-      summary: Lister les facultés
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Faculte'
-          description: ''
-    post:
-      operationId: academique_facultes_create
-      tags:
-      - academique
-      summary: Créer une faculté
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/FaculteRequest'
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Faculte'
-          description: ''
-  /api/v2/facultes/{id}/:
-    get:
-      operationId: academique_facultes_retrieve
-      tags:
-      - academique
-      summary: Détail d'une faculté
-      parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Faculte'
-          description: ''
-    put:
-      operationId: academique_facultes_update
-      tags:
-      - academique
-      summary: Mettre à jour une faculté
-      parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/FaculteRequest'
-      responses:
-        '200':
-          description: ''
-    patch:
-      operationId: academique_facultes_partial_update
-      tags:
-      - academique
-      summary: Mise à jour partielle d'une faculté
-      parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedFaculteRequest'
-      responses:
-        '200':
-          description: ''
-    delete:
-      operationId: academique_facultes_destroy
-      tags:
-      - academique
-      summary: Supprimer une faculté
-      parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      responses:
-        '204':
-          description: No response body
-  /api/v2/facultes/{id}/domaines/:
-    get:
-      operationId: academique_facultes_domaines_list
-      tags:
-      - academique
-      summary: Lister les domaines d'une faculté
-      parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Domaine'
-          description: ''
-  /api/v2/domaines/:
-    get:
-      operationId: academique_domaines_list
-      tags:
-      - academique
-      summary: Lister les domaines
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Domaine'
-          description: ''
-    post:
-      operationId: academique_domaines_create
-      tags:
-      - academique
-      summary: Créer un domaine
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/DomaineRequest'
-      responses:
-        '201':
-          description: ''
-  /api/v2/domaines/{id}/:
-    get:
-      operationId: academique_domaines_retrieve
-      tags:
-      - academique
-      parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      responses:
-        '200':
-          description: ''
-    put:
-      operationId: academique_domaines_update
-      tags:
-      - academique
-      parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/DomaineRequest'
-      responses:
-        '200':
-          description: ''
-    patch:
-      operationId: academique_domaines_partial_update
-      tags:
-      - academique
-      parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedDomaineRequest'
-      responses:
-        '200':
-          description: ''
-    delete:
-      operationId: academique_domaines_destroy
-      tags:
-      - academique
-      parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      responses:
-        '204':
-          description: No response body
-  /api/v2/domaines/{id}/filieres/:
-    get:
-      operationId: academique_domaines_filieres_list
-      tags:
-      - academique
-      summary: Lister les filières d'un domaine
-      parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/FiliereAcademique'
-          description: ''
-  /api/v2/filieres/:
-    get:
-      operationId: academique_filieres_list
-      tags:
-      - academique
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/FiliereAcademique'
-          description: ''
-    post:
-      operationId: academique_filieres_create
-      tags:
-      - academique
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/FiliereAcademiqueRequest'
-      responses:
-        '201':
-          description: ''
-  /api/v2/filieres/{id}/:
-    get:
-      operationId: academique_filieres_retrieve
-      tags:
-      - academique
-      parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      responses:
-        '200':
-          description: ''
-    put:
-      operationId: academique_filieres_update
-      tags:
-      - academique
-      parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/FiliereAcademiqueRequest'
-      responses:
-        '200':
-          description: ''
-    patch:
-      operationId: academique_filieres_partial_update
-      tags:
-      - academique
-      parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedFiliereAcademiqueRequest'
-      responses:
-        '200':
-          description: ''
-    delete:
-      operationId: academique_filieres_destroy
-      tags:
-      - academique
-      parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      responses:
-        '204':
-          description: No response body
-  /api/v2/filieres/{id}/specialites/:
-    get:
-      operationId: academique_filieres_specialites_list
-      tags:
-      - academique
-      summary: Lister les spécialités d'une filière
-      parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Specialite'
-          description: ''
-  /api/v2/specialites/:
-    get:
-      operationId: academique_specialites_list
-      tags:
-      - academique
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Specialite'
-          description: ''
-    post:
-      operationId: academique_specialites_create
-      tags:
-      - academique
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SpecialiteRequest'
-      responses:
-        '201':
-          description: ''
-  /api/v2/cycles/:
-    get:
-      operationId: academique_cycles_list
-      tags:
-      - academique
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/CycleAcademique'
-          description: ''
-    post:
-      operationId: academique_cycles_create
-      tags:
-      - academique
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CycleAcademiqueRequest'
-      responses:
-        '201':
-          description: ''
-  /api/v2/annees-academiques/:
-    get:
-      operationId: academique_annees_list
-      tags:
-      - academique
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/AnneeAcademique'
-          description: ''
-    post:
-      operationId: academique_annees_create
-      tags:
-      - academique
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AnneeAcademiqueRequest'
-      responses:
-        '201':
-          description: ''
-  /api/v2/classes/:
-    get:
-      operationId: academique_classes_list
-      tags:
-      - academique
-      summary: Lister les classes
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Classe'
-          description: ''
-    post:
-      operationId: academique_classes_create
-      tags:
-      - academique
-      summary: Créer une classe
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ClasseRequest'
-      responses:
-        '201':
-          description: ''
-  /api/v2/classes/{id}/:
-    get:
-      operationId: academique_classes_retrieve
-      tags:
-      - academique
-      parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      responses:
-        '200':
-          description: ''
-    put:
-      operationId: academique_classes_update
-      tags:
-      - academique
-      parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ClasseRequest'
-      responses:
-        '200':
-          description: ''
-    patch:
-      operationId: academique_classes_partial_update
-      tags:
-      - academique
-      parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedClasseRequest'
-      responses:
-        '200':
-          description: ''
-    delete:
-      operationId: academique_classes_destroy
-      tags:
-      - academique
-      parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      responses:
-        '204':
-          description: No response body
-  /api/v2/semestres/:
-    get:
-      operationId: academique_semestres_list
-      tags:
-      - academique
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/SemestreAcademique'
-          description: ''
-    post:
-      operationId: academique_semestres_create
-      tags:
-      - academique
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SemestreAcademiqueRequest'
-      responses:
-        '201':
-          description: ''
-  /api/v2/evaluations/:
-    get:
-      operationId: academique_evaluations_list
-      tags:
-      - academique
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/EvaluationAcademique'
-          description: ''
-    post:
-      operationId: academique_evaluations_create
-      tags:
-      - academique
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/EvaluationAcademiqueRequest'
-      responses:
-        '201':
-          description: ''
-  /api/v2/affectations/:
-    get:
-      operationId: academique_affectations_list
-      tags:
-      - academique
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/AffectationAcademique'
-          description: ''
-    post:
-      operationId: academique_affectations_create
-      tags:
-      - academique
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AffectationAcademiqueRequest'
-      responses:
-        '201':
-          description: ''
-  /api/v2/inscriptions/:
-    get:
-      operationId: academique_inscriptions_list
-      tags:
-      - academique
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/AcademicInscription'
-          description: ''
-    post:
-      operationId: academique_inscriptions_create
-      tags:
-      - academique
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AcademicInscriptionRequest'
-      responses:
-        '201':
-          description: ''
-  /api/v2/notes/:
-    get:
-      operationId: academique_notes_list
-      tags:
-      - academique
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/AcademicNote'
-          description: ''
-    post:
-      operationId: academique_notes_create
-      tags:
-      - academique
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AcademicNoteRequest'
-      responses:
-        '201':
-          description: ''
-  /api/v2/frais/:
-    get:
-      operationId: academique_frais_list
-      tags:
-      - academique
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/FraisAcademique'
-          description: ''
-    post:
-      operationId: academique_frais_create
-      tags:
-      - academique
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/FraisAcademiqueRequest'
-      responses:
-        '201':
-          description: ''
-  /api/v2/paiements/:
-    get:
-      operationId: academique_paiements_list
-      tags:
-      - academique
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/AcademicPaiement'
-          description: ''
-    post:
-      operationId: academique_paiements_create
-      tags:
-      - academique
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AcademicPaiementRequest'
-      responses:
-        '201':
-          description: ''
-  /api/v2/emplois-du-temps/:
-    get:
-      operationId: academique_emplois_du_temps_list
-      tags:
-      - academique
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/AcademicEmploiDuTemps'
-          description: ''
-    post:
-      operationId: academique_emplois_du_temps_create
-      tags:
-      - academique
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AcademicEmploiDuTempsRequest'
-      responses:
-        '201':
-          description: ''
   /api/assiduite/:
     get:
       operationId: assiduite_list
@@ -2126,6 +1378,10 @@ paths:
       operationId: emploi_du_temps_list
       parameters:
       - in: query
+        name: classe
+        schema:
+          type: integer
+      - in: query
         name: formateur
         schema:
           type: integer
@@ -2455,6 +1711,22 @@ paths:
   /api/etudiants/{id}/export-documents/:
     get:
       operationId: etudiants_export_documents_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - etudiants
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/etudiants/{id}/valider-inscription/:
+    post:
+      operationId: etudiants_valider_inscription_create
       parameters:
       - in: path
         name: id
@@ -3393,6 +2665,47 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/niveaux/:
+    get:
+      operationId: niveaux_list
+      tags:
+      - niveaux
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Niveau'
+          description: ''
+    post:
+      operationId: niveaux_create
+      tags:
+      - niveaux
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NiveauRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NiveauRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NiveauRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Niveau'
+          description: ''
   /api/niveaux/{id}/:
     get:
       operationId: niveaux_retrieve
@@ -4648,8 +3961,2973 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v2/affectations/:
+    get:
+      operationId: v2_affectations_list
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Affectation'
+          description: ''
+    post:
+      operationId: v2_affectations_create
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AffectationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AffectationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AffectationRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Affectation'
+          description: ''
+  /api/v2/affectations/{id}/:
+    get:
+      operationId: v2_affectations_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this affectation.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Affectation'
+          description: ''
+    put:
+      operationId: v2_affectations_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this affectation.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AffectationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AffectationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AffectationRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Affectation'
+          description: ''
+    patch:
+      operationId: v2_affectations_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this affectation.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAffectationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAffectationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAffectationRequest'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Affectation'
+          description: ''
+    delete:
+      operationId: v2_affectations_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this affectation.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v2/annees-academiques/:
+    get:
+      operationId: v2_annees_academiques_list
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AnneeAcademique'
+          description: ''
+    post:
+      operationId: v2_annees_academiques_create
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnneeAcademiqueRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AnneeAcademiqueRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AnneeAcademiqueRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnneeAcademique'
+          description: ''
+  /api/v2/annees-academiques/{id}/:
+    get:
+      operationId: v2_annees_academiques_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this annee academique.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnneeAcademique'
+          description: ''
+    put:
+      operationId: v2_annees_academiques_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this annee academique.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnneeAcademiqueRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AnneeAcademiqueRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AnneeAcademiqueRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnneeAcademique'
+          description: ''
+    patch:
+      operationId: v2_annees_academiques_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this annee academique.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAnneeAcademiqueRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAnneeAcademiqueRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAnneeAcademiqueRequest'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnneeAcademique'
+          description: ''
+    delete:
+      operationId: v2_annees_academiques_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this annee academique.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v2/classes/:
+    get:
+      operationId: v2_classes_list
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Classe'
+          description: ''
+    post:
+      operationId: v2_classes_create
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClasseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClasseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClasseRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Classe'
+          description: ''
+  /api/v2/classes/{id}/:
+    get:
+      operationId: v2_classes_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this classe.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Classe'
+          description: ''
+    put:
+      operationId: v2_classes_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this classe.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClasseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClasseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClasseRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Classe'
+          description: ''
+    patch:
+      operationId: v2_classes_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this classe.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedClasseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedClasseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedClasseRequest'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Classe'
+          description: ''
+    delete:
+      operationId: v2_classes_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this classe.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v2/cycles/:
+    get:
+      operationId: v2_cycles_list
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Cycle'
+          description: ''
+    post:
+      operationId: v2_cycles_create
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CycleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CycleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CycleRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cycle'
+          description: ''
+  /api/v2/cycles/{id}/:
+    get:
+      operationId: v2_cycles_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this cycle.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cycle'
+          description: ''
+    put:
+      operationId: v2_cycles_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this cycle.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CycleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CycleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CycleRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cycle'
+          description: ''
+    patch:
+      operationId: v2_cycles_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this cycle.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCycleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCycleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCycleRequest'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cycle'
+          description: ''
+    delete:
+      operationId: v2_cycles_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this cycle.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v2/domaines/:
+    get:
+      operationId: v2_domaines_list
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Domaine'
+          description: ''
+    post:
+      operationId: v2_domaines_create
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomaineRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DomaineRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DomaineRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domaine'
+          description: ''
+  /api/v2/domaines/{id}/:
+    get:
+      operationId: v2_domaines_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this domaine.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domaine'
+          description: ''
+    put:
+      operationId: v2_domaines_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this domaine.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomaineRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DomaineRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DomaineRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domaine'
+          description: ''
+    patch:
+      operationId: v2_domaines_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this domaine.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDomaineRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDomaineRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDomaineRequest'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domaine'
+          description: ''
+    delete:
+      operationId: v2_domaines_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this domaine.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v2/domaines/{id}/filieres/:
+    get:
+      operationId: v2_domaines_filieres_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this domaine.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domaine'
+          description: ''
+  /api/v2/emplois-du-temps/:
+    get:
+      operationId: v2_emplois_du_temps_list
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AcademicEmploiDuTemps'
+          description: ''
+    post:
+      operationId: v2_emplois_du_temps_create
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcademicEmploiDuTempsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AcademicEmploiDuTempsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AcademicEmploiDuTempsRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicEmploiDuTemps'
+          description: ''
+  /api/v2/emplois-du-temps/{id}/:
+    get:
+      operationId: v2_emplois_du_temps_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this emploi du temps.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicEmploiDuTemps'
+          description: ''
+    put:
+      operationId: v2_emplois_du_temps_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this emploi du temps.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcademicEmploiDuTempsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AcademicEmploiDuTempsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AcademicEmploiDuTempsRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicEmploiDuTemps'
+          description: ''
+    patch:
+      operationId: v2_emplois_du_temps_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this emploi du temps.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAcademicEmploiDuTempsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAcademicEmploiDuTempsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAcademicEmploiDuTempsRequest'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicEmploiDuTemps'
+          description: ''
+    delete:
+      operationId: v2_emplois_du_temps_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this emploi du temps.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v2/evaluations/:
+    get:
+      operationId: v2_evaluations_list
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Evaluation'
+          description: ''
+    post:
+      operationId: v2_evaluations_create
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvaluationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EvaluationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EvaluationRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evaluation'
+          description: ''
+  /api/v2/evaluations/{id}/:
+    get:
+      operationId: v2_evaluations_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this evaluation.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evaluation'
+          description: ''
+    put:
+      operationId: v2_evaluations_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this evaluation.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvaluationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EvaluationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EvaluationRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evaluation'
+          description: ''
+    patch:
+      operationId: v2_evaluations_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this evaluation.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEvaluationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEvaluationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEvaluationRequest'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evaluation'
+          description: ''
+    delete:
+      operationId: v2_evaluations_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this evaluation.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v2/facultes/:
+    get:
+      operationId: v2_facultes_list
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Faculte'
+          description: ''
+    post:
+      operationId: v2_facultes_create
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FaculteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FaculteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FaculteRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Faculte'
+          description: ''
+  /api/v2/facultes/{id}/:
+    get:
+      operationId: v2_facultes_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this faculte.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Faculte'
+          description: ''
+    put:
+      operationId: v2_facultes_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this faculte.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FaculteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FaculteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FaculteRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Faculte'
+          description: ''
+    patch:
+      operationId: v2_facultes_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this faculte.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedFaculteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedFaculteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedFaculteRequest'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Faculte'
+          description: ''
+    delete:
+      operationId: v2_facultes_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this faculte.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v2/facultes/{id}/domaines/:
+    get:
+      operationId: v2_facultes_domaines_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this faculte.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Faculte'
+          description: ''
+  /api/v2/filieres/:
+    get:
+      operationId: v2_filieres_list
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Filiere'
+          description: ''
+    post:
+      operationId: v2_filieres_create
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FiliereRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FiliereRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FiliereRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Filiere'
+          description: ''
+  /api/v2/filieres/{id}/:
+    get:
+      operationId: v2_filieres_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this filiere.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Filiere'
+          description: ''
+    put:
+      operationId: v2_filieres_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this filiere.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FiliereRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FiliereRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FiliereRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Filiere'
+          description: ''
+    patch:
+      operationId: v2_filieres_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this filiere.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedFiliereRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedFiliereRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedFiliereRequest'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Filiere'
+          description: ''
+    delete:
+      operationId: v2_filieres_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this filiere.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v2/filieres/{id}/specialites/:
+    get:
+      operationId: v2_filieres_specialites_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this filiere.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Filiere'
+          description: ''
+  /api/v2/frais/:
+    get:
+      operationId: v2_frais_list
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Frais'
+          description: ''
+    post:
+      operationId: v2_frais_create
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FraisRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FraisRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FraisRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Frais'
+          description: ''
+  /api/v2/frais/{id}/:
+    get:
+      operationId: v2_frais_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this frais.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Frais'
+          description: ''
+    put:
+      operationId: v2_frais_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this frais.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FraisRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FraisRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FraisRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Frais'
+          description: ''
+    patch:
+      operationId: v2_frais_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this frais.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedFraisRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedFraisRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedFraisRequest'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Frais'
+          description: ''
+    delete:
+      operationId: v2_frais_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this frais.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v2/inscriptions/:
+    get:
+      operationId: v2_inscriptions_list
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AcademicInscription'
+          description: ''
+    post:
+      operationId: v2_inscriptions_create
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcademicInscriptionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AcademicInscriptionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AcademicInscriptionRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicInscription'
+          description: ''
+  /api/v2/inscriptions/{id}/:
+    get:
+      operationId: v2_inscriptions_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this inscription.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicInscription'
+          description: ''
+    put:
+      operationId: v2_inscriptions_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this inscription.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcademicInscriptionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AcademicInscriptionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AcademicInscriptionRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicInscription'
+          description: ''
+    patch:
+      operationId: v2_inscriptions_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this inscription.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAcademicInscriptionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAcademicInscriptionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAcademicInscriptionRequest'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicInscription'
+          description: ''
+    delete:
+      operationId: v2_inscriptions_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this inscription.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v2/notes/:
+    get:
+      operationId: v2_notes_list
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AcademicNote'
+          description: ''
+    post:
+      operationId: v2_notes_create
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcademicNoteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AcademicNoteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AcademicNoteRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicNote'
+          description: ''
+  /api/v2/notes/{id}/:
+    get:
+      operationId: v2_notes_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this note.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicNote'
+          description: ''
+    put:
+      operationId: v2_notes_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this note.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcademicNoteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AcademicNoteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AcademicNoteRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicNote'
+          description: ''
+    patch:
+      operationId: v2_notes_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this note.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAcademicNoteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAcademicNoteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAcademicNoteRequest'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicNote'
+          description: ''
+    delete:
+      operationId: v2_notes_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this note.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v2/notes/{id}/details/:
+    get:
+      operationId: v2_notes_details_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this note.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicNote'
+          description: ''
+  /api/v2/notes/export-template/:
+    get:
+      operationId: v2_notes_export_template_retrieve
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicNote'
+          description: ''
+  /api/v2/notes/export-template-niveau/:
+    get:
+      operationId: v2_notes_export_template_niveau_retrieve
+      description: |-
+        Export Excel pour saisie des notes par filière + niveau:
+        - Colonnes: ID, Matricule, Nom, puis par module: CC, SN, (TP si has_tp)
+        - 1ère ligne = clés techniques (pour import), 2ème ligne = libellés (lisibles)
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicNote'
+          description: ''
+  /api/v2/notes/import-notes/:
+    post:
+      operationId: v2_notes_import_notes_create
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcademicNoteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AcademicNoteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AcademicNoteRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicNote'
+          description: ''
+  /api/v2/notes/import-notes-niveau/:
+    post:
+      operationId: v2_notes_import_notes_niveau_create
+      description: |-
+        Import Excel généré par export_template_niveau.
+        Attendu: filiere, niveau, session, file.
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcademicNoteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AcademicNoteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AcademicNoteRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicNote'
+          description: ''
+  /api/v2/notes/par-filiere-niveau/:
+    get:
+      operationId: v2_notes_par_filiere_niveau_retrieve
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicNote'
+          description: ''
+  /api/v2/notes/par-module/:
+    get:
+      operationId: v2_notes_par_module_retrieve
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicNote'
+          description: ''
+  /api/v2/paiements/:
+    get:
+      operationId: v2_paiements_list
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AcademicPaiement'
+          description: ''
+    post:
+      operationId: v2_paiements_create
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcademicPaiementRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AcademicPaiementRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AcademicPaiementRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicPaiement'
+          description: ''
+  /api/v2/paiements/{id}/:
+    get:
+      operationId: v2_paiements_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this paiement.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicPaiement'
+          description: ''
+    put:
+      operationId: v2_paiements_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this paiement.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcademicPaiementRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AcademicPaiementRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AcademicPaiementRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicPaiement'
+          description: ''
+    patch:
+      operationId: v2_paiements_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this paiement.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAcademicPaiementRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAcademicPaiementRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAcademicPaiementRequest'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicPaiement'
+          description: ''
+    delete:
+      operationId: v2_paiements_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this paiement.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v2/pre-inscriptions/:
+    get:
+      operationId: v2_pre_inscriptions_list
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PreInscription'
+          description: ''
+    post:
+      operationId: v2_pre_inscriptions_create
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreInscriptionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PreInscriptionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PreInscriptionRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreInscription'
+          description: ''
+  /api/v2/pre-inscriptions/{id}/:
+    get:
+      operationId: v2_pre_inscriptions_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this pre inscription.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreInscription'
+          description: ''
+    put:
+      operationId: v2_pre_inscriptions_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this pre inscription.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreInscriptionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PreInscriptionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PreInscriptionRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreInscription'
+          description: ''
+    patch:
+      operationId: v2_pre_inscriptions_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this pre inscription.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPreInscriptionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPreInscriptionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPreInscriptionRequest'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreInscription'
+          description: ''
+    delete:
+      operationId: v2_pre_inscriptions_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this pre inscription.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v2/pre-inscriptions/{id}/approve/:
+    post:
+      operationId: v2_pre_inscriptions_approve_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this pre inscription.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreInscriptionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PreInscriptionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PreInscriptionRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreInscription'
+          description: ''
+  /api/v2/semestres/:
+    get:
+      operationId: v2_semestres_list
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Semestre'
+          description: ''
+    post:
+      operationId: v2_semestres_create
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SemestreRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SemestreRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SemestreRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Semestre'
+          description: ''
+  /api/v2/semestres/{id}/:
+    get:
+      operationId: v2_semestres_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this semestre.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Semestre'
+          description: ''
+    put:
+      operationId: v2_semestres_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this semestre.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SemestreRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SemestreRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SemestreRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Semestre'
+          description: ''
+    patch:
+      operationId: v2_semestres_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this semestre.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSemestreRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSemestreRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSemestreRequest'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Semestre'
+          description: ''
+    delete:
+      operationId: v2_semestres_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this semestre.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v2/specialites/:
+    get:
+      operationId: v2_specialites_list
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Specialite'
+          description: ''
+    post:
+      operationId: v2_specialites_create
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SpecialiteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SpecialiteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SpecialiteRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Specialite'
+          description: ''
+  /api/v2/specialites/{id}/:
+    get:
+      operationId: v2_specialites_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this specialite.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Specialite'
+          description: ''
+    put:
+      operationId: v2_specialites_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this specialite.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SpecialiteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SpecialiteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SpecialiteRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Specialite'
+          description: ''
+    patch:
+      operationId: v2_specialites_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this specialite.
+        required: true
+      tags:
+      - v2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSpecialiteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSpecialiteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSpecialiteRequest'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Specialite'
+          description: ''
+    delete:
+      operationId: v2_specialites_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this specialite.
+        required: true
+      tags:
+      - v2
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
 components:
   schemas:
+    AcademicEmploiDuTemps:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        classe_nom:
+          type: string
+          readOnly: true
+        module_nom:
+          type: string
+          readOnly: true
+        formateur_nom:
+          type: string
+          readOnly: true
+        jour:
+          type: string
+          maxLength: 20
+        heure_debut:
+          type: string
+          format: time
+        heure_fin:
+          type: string
+          format: time
+        salle:
+          type: string
+          maxLength: 100
+        formation:
+          type: integer
+        niveau:
+          type: integer
+          nullable: true
+        classe:
+          type: integer
+          nullable: true
+        module:
+          type: integer
+        formateur:
+          type: integer
+      required:
+      - classe_nom
+      - formateur
+      - formateur_nom
+      - formation
+      - heure_debut
+      - heure_fin
+      - id
+      - jour
+      - module
+      - module_nom
+      - salle
+    AcademicEmploiDuTempsRequest:
+      type: object
+      properties:
+        jour:
+          type: string
+          minLength: 1
+          maxLength: 20
+        heure_debut:
+          type: string
+          format: time
+        heure_fin:
+          type: string
+          format: time
+        salle:
+          type: string
+          minLength: 1
+          maxLength: 100
+        formation:
+          type: integer
+        niveau:
+          type: integer
+          nullable: true
+        classe:
+          type: integer
+          nullable: true
+        module:
+          type: integer
+        formateur:
+          type: integer
+      required:
+      - formateur
+      - formation
+      - heure_debut
+      - heure_fin
+      - jour
+      - module
+      - salle
+    AcademicInscription:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        etudiant:
+          type: integer
+        etudiant_nom:
+          type: string
+          readOnly: true
+        classe:
+          type: integer
+          nullable: true
+        classe_nom:
+          type: string
+          readOnly: true
+        niveau:
+          type: integer
+        niveau_nom:
+          type: string
+          readOnly: true
+        annee_academique:
+          type: string
+          description: 'Ex: 2024-2025'
+          maxLength: 9
+        annee_academique_ref:
+          type: integer
+          nullable: true
+        annee_academique_libelle:
+          type: string
+          readOnly: true
+        date_inscription:
+          type: string
+          format: date
+          readOnly: true
+      required:
+      - annee_academique
+      - annee_academique_libelle
+      - classe_nom
+      - date_inscription
+      - etudiant
+      - etudiant_nom
+      - id
+      - niveau
+      - niveau_nom
+    AcademicInscriptionRequest:
+      type: object
+      properties:
+        etudiant:
+          type: integer
+        classe:
+          type: integer
+          nullable: true
+        niveau:
+          type: integer
+        annee_academique:
+          type: string
+          minLength: 1
+          description: 'Ex: 2024-2025'
+          maxLength: 9
+        annee_academique_ref:
+          type: integer
+          nullable: true
+      required:
+      - annee_academique
+      - etudiant
+      - niveau
+    AcademicNote:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        etudiant_nom:
+          type: string
+          readOnly: true
+        evaluation_nom:
+          type: string
+          readOnly: true
+        classe_nom:
+          type: string
+          readOnly: true
+        module_nom:
+          type: string
+          readOnly: true
+        session:
+          $ref: '#/components/schemas/SessionEnum'
+        annee_academique:
+          type: string
+          maxLength: 9
+        note_cc:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+          description: Note CC sur 20
+        note_sn:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+          description: Note SN sur 20
+        note_tp:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+          description: Note TP sur 20 (si applicable)
+        note_rattrapage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+          description: Note Rattrapage sur 20 (facultatif)
+        note_finale:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+          description: Note finale sur 20
+        etudiant:
+          type: integer
+        module:
+          type: integer
+        classe:
+          type: integer
+          nullable: true
+        evaluation:
+          type: integer
+          nullable: true
+      required:
+      - classe_nom
+      - etudiant
+      - etudiant_nom
+      - evaluation_nom
+      - id
+      - module
+      - module_nom
+      - session
+    AcademicNoteRequest:
+      type: object
+      properties:
+        session:
+          $ref: '#/components/schemas/SessionEnum'
+        annee_academique:
+          type: string
+          minLength: 1
+          maxLength: 9
+        note_cc:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+          description: Note CC sur 20
+        note_sn:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+          description: Note SN sur 20
+        note_tp:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+          description: Note TP sur 20 (si applicable)
+        note_rattrapage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+          description: Note Rattrapage sur 20 (facultatif)
+        note_finale:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+          description: Note finale sur 20
+        etudiant:
+          type: integer
+        module:
+          type: integer
+        classe:
+          type: integer
+          nullable: true
+        evaluation:
+          type: integer
+          nullable: true
+      required:
+      - etudiant
+      - module
+      - session
+    AcademicPaiement:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        etudiant_nom:
+          type: string
+          readOnly: true
+        frais_libelle:
+          type: string
+          readOnly: true
+        classe_nom:
+          type: string
+          readOnly: true
+        montant_du:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+        montant_paye:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        solde_restant:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+        moyen_paiement:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/MoyenPaiementEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        justificatif:
+          type: string
+          format: uri
+          nullable: true
+          description: Importer une photo ou un PDF comme preuve du paiement
+        date_paiement:
+          type: string
+          format: date-time
+          readOnly: true
+        etudiant:
+          type: integer
+          nullable: true
+        formation:
+          type: integer
+          readOnly: true
+        frais:
+          type: integer
+          nullable: true
+      required:
+      - classe_nom
+      - date_paiement
+      - etudiant_nom
+      - formation
+      - frais_libelle
+      - id
+      - montant_du
+      - montant_paye
+      - solde_restant
+    AcademicPaiementRequest:
+      type: object
+      properties:
+        montant_paye:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        moyen_paiement:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/MoyenPaiementEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        justificatif:
+          type: string
+          format: binary
+          nullable: true
+          description: Importer une photo ou un PDF comme preuve du paiement
+        etudiant:
+          type: integer
+          nullable: true
+        frais:
+          type: integer
+          nullable: true
+      required:
+      - montant_paye
+    Affectation:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        enseignant_nom:
+          type: string
+          readOnly: true
+        module_nom:
+          type: string
+          readOnly: true
+        classe_nom:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        enseignant:
+          type: integer
+        module:
+          type: integer
+        classe:
+          type: integer
+      required:
+      - classe
+      - classe_nom
+      - created_at
+      - enseignant
+      - enseignant_nom
+      - id
+      - module
+      - module_nom
+      - updated_at
+    AffectationRequest:
+      type: object
+      properties:
+        enseignant:
+          type: integer
+        module:
+          type: integer
+        classe:
+          type: integer
+      required:
+      - classe
+      - enseignant
+      - module
+    AnneeAcademique:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        libelle:
+          type: string
+          description: 'Ex: 2024-2025'
+          maxLength: 9
+        date_debut:
+          type: string
+          format: date
+          nullable: true
+        date_fin:
+          type: string
+          format: date
+          nullable: true
+        est_active:
+          type: boolean
+      required:
+      - created_at
+      - id
+      - libelle
+      - updated_at
+    AnneeAcademiqueRequest:
+      type: object
+      properties:
+        libelle:
+          type: string
+          minLength: 1
+          description: 'Ex: 2024-2025'
+          maxLength: 9
+        date_debut:
+          type: string
+          format: date
+          nullable: true
+        date_fin:
+          type: string
+          format: date
+          nullable: true
+        est_active:
+          type: boolean
+      required:
+      - libelle
     AssiduiteRecord:
       type: object
       properties:
@@ -4732,6 +7010,84 @@ components:
     BlankEnum:
       enum:
       - ''
+    Classe:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        specialite_nom:
+          type: string
+          readOnly: true
+        cycle_nom:
+          type: string
+          readOnly: true
+        niveau_nom:
+          type: string
+          readOnly: true
+        annee_academique_libelle:
+          type: string
+          readOnly: true
+        modules_details:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        nom:
+          type: string
+          readOnly: true
+        specialite:
+          type: integer
+        cycle:
+          type: integer
+        niveau:
+          type: integer
+        annee_academique:
+          type: integer
+        modules:
+          type: array
+          items:
+            type: integer
+      required:
+      - annee_academique
+      - annee_academique_libelle
+      - created_at
+      - cycle
+      - cycle_nom
+      - id
+      - modules_details
+      - niveau
+      - niveau_nom
+      - nom
+      - specialite
+      - specialite_nom
+      - updated_at
+    ClasseRequest:
+      type: object
+      properties:
+        specialite:
+          type: integer
+        cycle:
+          type: integer
+        niveau:
+          type: integer
+        annee_academique:
+          type: integer
+        modules:
+          type: array
+          items:
+            type: integer
+      required:
+      - annee_academique
+      - cycle
+      - niveau
+      - specialite
     Communication:
       type: object
       properties:
@@ -4826,6 +7182,63 @@ components:
         * `en_attente` - En attente
         * `accepte` - Accepté
         * `refuse` - Refusé
+    Cycle:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        specialite_nom:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        nom:
+          type: string
+          maxLength: 100
+        code:
+          type: string
+          maxLength: 20
+        ordre:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        specialite:
+          type: integer
+      required:
+      - created_at
+      - id
+      - nom
+      - specialite
+      - specialite_nom
+      - updated_at
+    CycleRequest:
+      type: object
+      properties:
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 100
+        code:
+          type: string
+          maxLength: 20
+        ordre:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        specialite:
+          type: integer
+      required:
+      - nom
+      - specialite
     Demande:
       type: object
       properties:
@@ -4986,6 +7399,53 @@ components:
       - categorie
       - libelle
       - montant
+    Domaine:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        faculte_nom:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        nom:
+          type: string
+          maxLength: 150
+        code:
+          type: string
+          maxLength: 20
+        faculte:
+          type: integer
+      required:
+      - created_at
+      - faculte
+      - faculte_nom
+      - id
+      - nom
+      - updated_at
+    DomaineRequest:
+      type: object
+      properties:
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 150
+        code:
+          type: string
+          maxLength: 20
+        faculte:
+          type: integer
+      required:
+      - faculte
+      - nom
     EmploiDuTemps:
       type: object
       properties:
@@ -4996,6 +7456,9 @@ components:
           type: string
           readOnly: true
         niveau_nom:
+          type: string
+          readOnly: true
+        classe_nom:
           type: string
           readOnly: true
         module_nom:
@@ -5021,11 +7484,15 @@ components:
         niveau:
           type: integer
           nullable: true
+        classe:
+          type: integer
+          nullable: true
         module:
           type: integer
         formateur:
           type: integer
       required:
+      - classe_nom
       - formateur
       - formateur_nom
       - formation
@@ -5058,6 +7525,9 @@ components:
         formation:
           type: integer
         niveau:
+          type: integer
+          nullable: true
+        classe:
           type: integer
           nullable: true
         module:
@@ -5099,6 +7569,8 @@ components:
           allOf:
           - $ref: '#/components/schemas/Formation'
           readOnly: true
+        statut:
+          $ref: '#/components/schemas/EtudiantStatutEnum'
         documents:
           type: array
           items:
@@ -5179,10 +7651,146 @@ components:
         niveau_id:
           type: integer
           writeOnly: true
+        classe_id:
+          type: integer
+          writeOnly: true
+        annee_academique_ref_id:
+          type: integer
+          writeOnly: true
+        statut:
+          $ref: '#/components/schemas/EtudiantStatutEnum'
       required:
       - contact
       - email
       - filiere_id
+      - nom
+    EtudiantStatutEnum:
+      enum:
+      - Pré-inscrit
+      - Inscrit
+      type: string
+      description: |-
+        * `Pré-inscrit` - Pré-inscrit
+        * `Inscrit` - Inscrit
+    Evaluation:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        classe_nom:
+          type: string
+          readOnly: true
+        module_nom:
+          type: string
+          readOnly: true
+        semestre_nom:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        type_evaluation:
+          $ref: '#/components/schemas/TypeEvaluationEnum'
+        libelle:
+          type: string
+          maxLength: 150
+        coefficient:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        date_evaluation:
+          type: string
+          format: date
+          nullable: true
+        classe:
+          type: integer
+        module:
+          type: integer
+        semestre:
+          type: integer
+          nullable: true
+      required:
+      - classe
+      - classe_nom
+      - created_at
+      - id
+      - libelle
+      - module
+      - module_nom
+      - semestre_nom
+      - type_evaluation
+      - updated_at
+    EvaluationRequest:
+      type: object
+      properties:
+        type_evaluation:
+          $ref: '#/components/schemas/TypeEvaluationEnum'
+        libelle:
+          type: string
+          minLength: 1
+          maxLength: 150
+        coefficient:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        date_evaluation:
+          type: string
+          format: date
+          nullable: true
+        classe:
+          type: integer
+        module:
+          type: integer
+        semestre:
+          type: integer
+          nullable: true
+      required:
+      - classe
+      - libelle
+      - module
+      - type_evaluation
+    Faculte:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        nom:
+          type: string
+          maxLength: 150
+        code:
+          type: string
+          maxLength: 20
+      required:
+      - created_at
+      - id
+      - nom
+      - updated_at
+    FaculteRequest:
+      type: object
+      properties:
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 150
+        code:
+          type: string
+          maxLength: 20
+      required:
       - nom
     File:
       type: object
@@ -5222,6 +7830,67 @@ components:
           type: string
           format: binary
           nullable: true
+    Filiere:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        domaine_nom:
+          type: string
+          readOnly: true
+        formation_id:
+          type: integer
+          readOnly: true
+        formation_nom:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        nom:
+          type: string
+          maxLength: 150
+        code:
+          type: string
+          maxLength: 20
+        domaine:
+          type: integer
+        formation:
+          type: integer
+          nullable: true
+      required:
+      - created_at
+      - domaine
+      - domaine_nom
+      - formation_id
+      - formation_nom
+      - id
+      - nom
+      - updated_at
+    FiliereRequest:
+      type: object
+      properties:
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 150
+        code:
+          type: string
+          maxLength: 20
+        domaine:
+          type: integer
+        formation:
+          type: integer
+          nullable: true
+      required:
+      - domaine
+      - nom
     FonctionEnum:
       enum:
       - responsableRh
@@ -5322,6 +7991,69 @@ components:
           maxLength: 200
       required:
       - intitule
+    Frais:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        classe_nom:
+          type: string
+          readOnly: true
+        libelle:
+          type: string
+          maxLength: 150
+        montant:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        obligatoire:
+          type: boolean
+        date_echeance:
+          type: string
+          format: date
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        classe:
+          type: integer
+      required:
+      - classe
+      - classe_nom
+      - created_at
+      - id
+      - libelle
+      - montant
+      - updated_at
+    FraisRequest:
+      type: object
+      properties:
+        libelle:
+          type: string
+          minLength: 1
+          maxLength: 150
+        montant:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        obligatoire:
+          type: boolean
+        date_echeance:
+          type: string
+          format: date
+          nullable: true
+        classe:
+          type: integer
+      required:
+      - classe
+      - libelle
+      - montant
     Inscription:
       type: object
       properties:
@@ -5330,6 +8062,12 @@ components:
           readOnly: true
         etudiant:
           type: integer
+        classe:
+          type: integer
+          nullable: true
+        classe_nom:
+          type: string
+          readOnly: true
         niveau:
           type: integer
         niveau_nom:
@@ -5342,12 +8080,20 @@ components:
           type: string
           description: 'Ex: 2024-2025'
           maxLength: 9
+        annee_academique_ref:
+          type: integer
+          nullable: true
+        annee_academique_ref_libelle:
+          type: string
+          readOnly: true
         date_inscription:
           type: string
           format: date
           readOnly: true
       required:
       - annee_academique
+      - annee_academique_ref_libelle
+      - classe_nom
       - date_inscription
       - etudiant
       - formation_nom
@@ -5359,6 +8105,9 @@ components:
       properties:
         etudiant:
           type: integer
+        classe:
+          type: integer
+          nullable: true
         niveau:
           type: integer
         annee_academique:
@@ -5366,6 +8115,9 @@ components:
           minLength: 1
           description: 'Ex: 2024-2025'
           maxLength: 9
+        annee_academique_ref:
+          type: integer
+          nullable: true
       required:
       - annee_academique
       - etudiant
@@ -5627,9 +8379,21 @@ components:
         formation:
           type: string
           readOnly: true
+        classe:
+          type: integer
+          nullable: true
+        classe_nom:
+          type: string
+          readOnly: true
         module:
           type: integer
         module_nom:
+          type: string
+          readOnly: true
+        evaluation:
+          type: integer
+          nullable: true
+        evaluation_nom:
           type: string
           readOnly: true
         session:
@@ -5672,9 +8436,11 @@ components:
           readOnly: true
       required:
       - besoin_rattrapage
+      - classe_nom
       - etudiant
       - etudiant_matricule
       - etudiant_nom
+      - evaluation_nom
       - formation
       - id
       - module
@@ -5686,8 +8452,14 @@ components:
       properties:
         etudiant:
           type: integer
+        classe:
+          type: integer
+          nullable: true
         module:
           type: integer
+        evaluation:
+          type: integer
+          nullable: true
         session:
           $ref: '#/components/schemas/SessionEnum'
         note_cc:
@@ -5829,6 +8601,15 @@ components:
         formation_nom:
           type: string
           readOnly: true
+        frais:
+          type: integer
+          nullable: true
+        frais_libelle:
+          type: string
+          readOnly: true
+        classe_nom:
+          type: string
+          readOnly: true
         montant_du:
           type: string
           format: decimal
@@ -5861,10 +8642,12 @@ components:
           format: date-time
           readOnly: true
       required:
+      - classe_nom
       - date_paiement
       - etudiant_nom
       - formation
       - formation_nom
+      - frais_libelle
       - id
       - montant_du
       - montant_paye
@@ -5873,6 +8656,9 @@ components:
       type: object
       properties:
         etudiant:
+          type: integer
+          nullable: true
+        frais:
           type: integer
           nullable: true
         montant_paye:
@@ -5892,6 +8678,153 @@ components:
           description: Importer une photo ou un PDF comme preuve du paiement
       required:
       - montant_paye
+    PatchedAcademicEmploiDuTempsRequest:
+      type: object
+      properties:
+        jour:
+          type: string
+          minLength: 1
+          maxLength: 20
+        heure_debut:
+          type: string
+          format: time
+        heure_fin:
+          type: string
+          format: time
+        salle:
+          type: string
+          minLength: 1
+          maxLength: 100
+        formation:
+          type: integer
+        niveau:
+          type: integer
+          nullable: true
+        classe:
+          type: integer
+          nullable: true
+        module:
+          type: integer
+        formateur:
+          type: integer
+    PatchedAcademicInscriptionRequest:
+      type: object
+      properties:
+        etudiant:
+          type: integer
+        classe:
+          type: integer
+          nullable: true
+        niveau:
+          type: integer
+        annee_academique:
+          type: string
+          minLength: 1
+          description: 'Ex: 2024-2025'
+          maxLength: 9
+        annee_academique_ref:
+          type: integer
+          nullable: true
+    PatchedAcademicNoteRequest:
+      type: object
+      properties:
+        session:
+          $ref: '#/components/schemas/SessionEnum'
+        annee_academique:
+          type: string
+          minLength: 1
+          maxLength: 9
+        note_cc:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+          description: Note CC sur 20
+        note_sn:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+          description: Note SN sur 20
+        note_tp:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+          description: Note TP sur 20 (si applicable)
+        note_rattrapage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+          description: Note Rattrapage sur 20 (facultatif)
+        note_finale:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+          description: Note finale sur 20
+        etudiant:
+          type: integer
+        module:
+          type: integer
+        classe:
+          type: integer
+          nullable: true
+        evaluation:
+          type: integer
+          nullable: true
+    PatchedAcademicPaiementRequest:
+      type: object
+      properties:
+        montant_paye:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        moyen_paiement:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/MoyenPaiementEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        justificatif:
+          type: string
+          format: binary
+          nullable: true
+          description: Importer une photo ou un PDF comme preuve du paiement
+        etudiant:
+          type: integer
+          nullable: true
+        frais:
+          type: integer
+          nullable: true
+    PatchedAffectationRequest:
+      type: object
+      properties:
+        enseignant:
+          type: integer
+        module:
+          type: integer
+        classe:
+          type: integer
+    PatchedAnneeAcademiqueRequest:
+      type: object
+      properties:
+        libelle:
+          type: string
+          minLength: 1
+          description: 'Ex: 2024-2025'
+          maxLength: 9
+        date_debut:
+          type: string
+          format: date
+          nullable: true
+        date_fin:
+          type: string
+          format: date
+          nullable: true
+        est_active:
+          type: boolean
     PatchedAssiduiteRecordRequest:
       type: object
       properties:
@@ -5914,6 +8847,21 @@ components:
           type: boolean
         justificatif:
           type: string
+    PatchedClasseRequest:
+      type: object
+      properties:
+        specialite:
+          type: integer
+        cycle:
+          type: integer
+        niveau:
+          type: integer
+        annee_academique:
+          type: integer
+        modules:
+          type: array
+          items:
+            type: integer
     PatchedCommunicationRequest:
       type: object
       properties:
@@ -5945,6 +8893,23 @@ components:
         personnel_id:
           type: integer
           writeOnly: true
+    PatchedCycleRequest:
+      type: object
+      properties:
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 100
+        code:
+          type: string
+          maxLength: 20
+        ordre:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        specialite:
+          type: integer
     PatchedDemandeRequest:
       type: object
       properties:
@@ -5992,6 +8957,18 @@ components:
         responsable_content_type:
           type: integer
           nullable: true
+    PatchedDomaineRequest:
+      type: object
+      properties:
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 150
+        code:
+          type: string
+          maxLength: 20
+        faculte:
+          type: integer
     PatchedEmploiDuTempsRequest:
       type: object
       properties:
@@ -6012,6 +8989,9 @@ components:
         formation:
           type: integer
         niveau:
+          type: integer
+          nullable: true
+        classe:
           type: integer
           nullable: true
         module:
@@ -6047,6 +9027,63 @@ components:
         niveau_id:
           type: integer
           writeOnly: true
+        classe_id:
+          type: integer
+          writeOnly: true
+        annee_academique_ref_id:
+          type: integer
+          writeOnly: true
+        statut:
+          $ref: '#/components/schemas/EtudiantStatutEnum'
+    PatchedEvaluationRequest:
+      type: object
+      properties:
+        type_evaluation:
+          $ref: '#/components/schemas/TypeEvaluationEnum'
+        libelle:
+          type: string
+          minLength: 1
+          maxLength: 150
+        coefficient:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        date_evaluation:
+          type: string
+          format: date
+          nullable: true
+        classe:
+          type: integer
+        module:
+          type: integer
+        semestre:
+          type: integer
+          nullable: true
+    PatchedFaculteRequest:
+      type: object
+      properties:
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 150
+        code:
+          type: string
+          maxLength: 20
+    PatchedFiliereRequest:
+      type: object
+      properties:
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 150
+        code:
+          type: string
+          maxLength: 20
+        domaine:
+          type: integer
+        formation:
+          type: integer
+          nullable: true
     PatchedFormateurRequest:
       type: object
       properties:
@@ -6099,11 +9136,33 @@ components:
           type: array
           items:
             type: integer
+    PatchedFraisRequest:
+      type: object
+      properties:
+        libelle:
+          type: string
+          minLength: 1
+          maxLength: 150
+        montant:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        obligatoire:
+          type: boolean
+        date_echeance:
+          type: string
+          format: date
+          nullable: true
+        classe:
+          type: integer
     PatchedInscriptionRequest:
       type: object
       properties:
         etudiant:
           type: integer
+        classe:
+          type: integer
+          nullable: true
         niveau:
           type: integer
         annee_academique:
@@ -6111,6 +9170,9 @@ components:
           minLength: 1
           description: 'Ex: 2024-2025'
           maxLength: 9
+        annee_academique_ref:
+          type: integer
+          nullable: true
     PatchedInventaireRequest:
       type: object
       properties:
@@ -6192,8 +9254,14 @@ components:
       properties:
         etudiant:
           type: integer
+        classe:
+          type: integer
+          nullable: true
         module:
           type: integer
+        evaluation:
+          type: integer
+          nullable: true
         session:
           $ref: '#/components/schemas/SessionEnum'
         note_cc:
@@ -6258,6 +9326,9 @@ components:
         etudiant:
           type: integer
           nullable: true
+        frais:
+          type: integer
+          nullable: true
         montant_paye:
           type: string
           format: decimal
@@ -6290,6 +9361,40 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+    PatchedPreInscriptionRequest:
+      type: object
+      properties:
+        nom_candidat:
+          type: string
+          minLength: 1
+          maxLength: 150
+        prenom_candidat:
+          type: string
+          minLength: 1
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        telephone:
+          type: string
+          minLength: 1
+          maxLength: 20
+        statut:
+          $ref: '#/components/schemas/PreInscriptionStatutEnum'
+        bulletin:
+          type: string
+          format: binary
+          nullable: true
+        message:
+          type: string
+        filiere_souhaitee:
+          type: integer
+          nullable: true
+        niveau_souhaite:
+          type: integer
+          nullable: true
     PatchedRevenuRequest:
       type: object
       properties:
@@ -6334,6 +9439,41 @@ components:
           type: boolean
         can_manage_etudiants:
           type: boolean
+    PatchedSemestreRequest:
+      type: object
+      properties:
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 100
+        ordre:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          default: 1
+        date_debut:
+          type: string
+          format: date
+          nullable: true
+        date_fin:
+          type: string
+          format: date
+          nullable: true
+        annee_academique:
+          type: integer
+    PatchedSpecialiteRequest:
+      type: object
+      properties:
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 150
+        code:
+          type: string
+          maxLength: 20
+        filiere:
+          type: integer
     PatchedStudentRequest:
       type: object
       properties:
@@ -6437,6 +9577,112 @@ components:
       required:
       - contact
       - nom
+    PreInscription:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        filiere_souhaitee_nom:
+          type: string
+          readOnly: true
+        niveau_souhaite_nom:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        nom_candidat:
+          type: string
+          maxLength: 150
+        prenom_candidat:
+          type: string
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        telephone:
+          type: string
+          maxLength: 20
+        statut:
+          $ref: '#/components/schemas/PreInscriptionStatutEnum'
+        bulletin:
+          type: string
+          format: uri
+          nullable: true
+        message:
+          type: string
+        filiere_souhaitee:
+          type: integer
+          nullable: true
+        niveau_souhaite:
+          type: integer
+          nullable: true
+      required:
+      - created_at
+      - email
+      - filiere_souhaitee_nom
+      - id
+      - niveau_souhaite_nom
+      - nom_candidat
+      - prenom_candidat
+      - telephone
+      - updated_at
+    PreInscriptionRequest:
+      type: object
+      properties:
+        nom_candidat:
+          type: string
+          minLength: 1
+          maxLength: 150
+        prenom_candidat:
+          type: string
+          minLength: 1
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        telephone:
+          type: string
+          minLength: 1
+          maxLength: 20
+        statut:
+          $ref: '#/components/schemas/PreInscriptionStatutEnum'
+        bulletin:
+          type: string
+          format: binary
+          nullable: true
+        message:
+          type: string
+        filiere_souhaitee:
+          type: integer
+          nullable: true
+        niveau_souhaite:
+          type: integer
+          nullable: true
+      required:
+      - email
+      - nom_candidat
+      - prenom_candidat
+      - telephone
+    PreInscriptionStatutEnum:
+      enum:
+      - EN_ATTENTE
+      - APPROUVEE
+      - REJETEE
+      type: string
+      description: |-
+        * `EN_ATTENTE` - En attente
+        * `APPROUVEE` - Approuvée
+        * `REJETEE` - Rejetée
     Revenu:
       type: object
       properties:
@@ -6581,6 +9827,75 @@ components:
       required:
       - code
       - libelle
+    Semestre:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        annee_academique_libelle:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        nom:
+          type: string
+          maxLength: 100
+        ordre:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          default: 1
+        date_debut:
+          type: string
+          format: date
+          nullable: true
+        date_fin:
+          type: string
+          format: date
+          nullable: true
+        annee_academique:
+          type: integer
+      required:
+      - annee_academique
+      - annee_academique_libelle
+      - created_at
+      - id
+      - nom
+      - updated_at
+    SemestreRequest:
+      type: object
+      properties:
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 100
+        ordre:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          default: 1
+        date_debut:
+          type: string
+          format: date
+          nullable: true
+        date_fin:
+          type: string
+          format: date
+          nullable: true
+        annee_academique:
+          type: integer
+      required:
+      - annee_academique
+      - nom
     SessionEnum:
       enum:
       - Semestre 1
@@ -6589,6 +9904,53 @@ components:
       description: |-
         * `Semestre 1` - Semestre 1
         * `Semestre 2` - Semestre 2
+    Specialite:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        filiere_nom:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        nom:
+          type: string
+          maxLength: 150
+        code:
+          type: string
+          maxLength: 20
+        filiere:
+          type: integer
+      required:
+      - created_at
+      - filiere
+      - filiere_nom
+      - id
+      - nom
+      - updated_at
+    SpecialiteRequest:
+      type: object
+      properties:
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 150
+        code:
+          type: string
+          maxLength: 20
+        filiere:
+          type: integer
+      required:
+      - filiere
+      - nom
     Student:
       type: object
       properties:
@@ -6736,6 +10098,20 @@ components:
       description: |-
         * `ABSENCE` - Absence
         * `RETARD` - Retard
+    TypeEvaluationEnum:
+      enum:
+      - CC
+      - EXAMEN
+      - TP
+      - RATTRAPAGE
+      - AUTRE
+      type: string
+      description: |-
+        * `CC` - CC
+        * `EXAMEN` - Examen
+        * `TP` - TP
+        * `RATTRAPAGE` - Rattrapage
+        * `AUTRE` - Autre
     User:
       type: object
       properties:
@@ -6796,869 +10172,3 @@ components:
       - email
       - noms
       - prenoms
-    Faculte:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        nom:
-          type: string
-        code:
-          type: string
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-      required:
-      - id
-      - nom
-    FaculteRequest:
-      type: object
-      properties:
-        nom:
-          type: string
-          minLength: 1
-        code:
-          type: string
-      required:
-      - nom
-    PatchedFaculteRequest:
-      type: object
-      properties:
-        nom:
-          type: string
-        code:
-          type: string
-    Domaine:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        faculte:
-          type: integer
-        faculte_nom:
-          type: string
-          readOnly: true
-        nom:
-          type: string
-        code:
-          type: string
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-      required:
-      - id
-      - faculte
-      - nom
-    DomaineRequest:
-      type: object
-      properties:
-        faculte:
-          type: integer
-        nom:
-          type: string
-        code:
-          type: string
-      required:
-      - faculte
-      - nom
-    PatchedDomaineRequest:
-      type: object
-      properties:
-        faculte:
-          type: integer
-        nom:
-          type: string
-        code:
-          type: string
-    FiliereAcademique:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        domaine:
-          type: integer
-        domaine_nom:
-          type: string
-          readOnly: true
-        formation:
-          type: integer
-          nullable: true
-        formation_id:
-          type: integer
-          readOnly: true
-        formation_nom:
-          type: string
-          readOnly: true
-        nom:
-          type: string
-        code:
-          type: string
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-      required:
-      - id
-      - domaine
-      - nom
-    FiliereAcademiqueRequest:
-      type: object
-      properties:
-        domaine:
-          type: integer
-        formation:
-          type: integer
-          nullable: true
-        nom:
-          type: string
-        code:
-          type: string
-      required:
-      - domaine
-      - nom
-    PatchedFiliereAcademiqueRequest:
-      type: object
-      properties:
-        domaine:
-          type: integer
-        formation:
-          type: integer
-          nullable: true
-        nom:
-          type: string
-        code:
-          type: string
-    Specialite:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        filiere:
-          type: integer
-        filiere_nom:
-          type: string
-          readOnly: true
-        nom:
-          type: string
-        code:
-          type: string
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-      required:
-      - id
-      - filiere
-      - nom
-    SpecialiteRequest:
-      type: object
-      properties:
-        filiere:
-          type: integer
-        nom:
-          type: string
-        code:
-          type: string
-      required:
-      - filiere
-      - nom
-    CycleAcademique:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        specialite:
-          type: integer
-        specialite_nom:
-          type: string
-          readOnly: true
-        nom:
-          type: string
-        code:
-          type: string
-        ordre:
-          type: integer
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-      required:
-      - id
-      - specialite
-      - nom
-    CycleAcademiqueRequest:
-      type: object
-      properties:
-        specialite:
-          type: integer
-        nom:
-          type: string
-        code:
-          type: string
-        ordre:
-          type: integer
-      required:
-      - specialite
-      - nom
-    AnneeAcademique:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        libelle:
-          type: string
-        date_debut:
-          type: string
-          format: date
-          nullable: true
-        date_fin:
-          type: string
-          format: date
-          nullable: true
-        est_active:
-          type: boolean
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-      required:
-      - id
-      - libelle
-    AnneeAcademiqueRequest:
-      type: object
-      properties:
-        libelle:
-          type: string
-        date_debut:
-          type: string
-          format: date
-          nullable: true
-        date_fin:
-          type: string
-          format: date
-          nullable: true
-        est_active:
-          type: boolean
-      required:
-      - libelle
-    Classe:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        specialite:
-          type: integer
-        specialite_nom:
-          type: string
-          readOnly: true
-        cycle:
-          type: integer
-        cycle_nom:
-          type: string
-          readOnly: true
-        niveau:
-          type: integer
-        niveau_nom:
-          type: string
-          readOnly: true
-        annee_academique:
-          type: integer
-        annee_academique_libelle:
-          type: string
-          readOnly: true
-        modules:
-          type: array
-          items:
-            type: integer
-        modules_details:
-          type: array
-          items:
-            type: object
-          readOnly: true
-        nom:
-          type: string
-          readOnly: true
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-      required:
-      - id
-      - specialite
-      - cycle
-      - niveau
-      - annee_academique
-    ClasseRequest:
-      type: object
-      properties:
-        specialite:
-          type: integer
-        cycle:
-          type: integer
-        niveau:
-          type: integer
-        annee_academique:
-          type: integer
-        modules:
-          type: array
-          items:
-            type: integer
-      required:
-      - specialite
-      - cycle
-      - niveau
-      - annee_academique
-    PatchedClasseRequest:
-      type: object
-      properties:
-        specialite:
-          type: integer
-        cycle:
-          type: integer
-        niveau:
-          type: integer
-        annee_academique:
-          type: integer
-        modules:
-          type: array
-          items:
-            type: integer
-    SemestreAcademique:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        annee_academique:
-          type: integer
-        annee_academique_libelle:
-          type: string
-          readOnly: true
-        nom:
-          type: string
-        ordre:
-          type: integer
-        date_debut:
-          type: string
-          format: date
-          nullable: true
-        date_fin:
-          type: string
-          format: date
-          nullable: true
-      required:
-      - id
-      - annee_academique
-      - nom
-    SemestreAcademiqueRequest:
-      type: object
-      properties:
-        annee_academique:
-          type: integer
-        nom:
-          type: string
-        ordre:
-          type: integer
-        date_debut:
-          type: string
-          format: date
-          nullable: true
-        date_fin:
-          type: string
-          format: date
-          nullable: true
-      required:
-      - annee_academique
-      - nom
-    EvaluationAcademique:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        classe:
-          type: integer
-        classe_nom:
-          type: string
-          readOnly: true
-        module:
-          type: integer
-        module_nom:
-          type: string
-          readOnly: true
-        semestre:
-          type: integer
-          nullable: true
-        semestre_nom:
-          type: string
-          readOnly: true
-        type_evaluation:
-          type: string
-        libelle:
-          type: string
-        coefficient:
-          type: string
-        date_evaluation:
-          type: string
-          format: date
-          nullable: true
-      required:
-      - id
-      - classe
-      - module
-      - type_evaluation
-      - libelle
-    EvaluationAcademiqueRequest:
-      type: object
-      properties:
-        classe:
-          type: integer
-        module:
-          type: integer
-        semestre:
-          type: integer
-          nullable: true
-        type_evaluation:
-          type: string
-          enum:
-          - CC
-          - EXAMEN
-          - TP
-          - RATTRAPAGE
-          - AUTRE
-        libelle:
-          type: string
-        coefficient:
-          type: string
-        date_evaluation:
-          type: string
-          format: date
-          nullable: true
-      required:
-      - classe
-      - module
-      - type_evaluation
-      - libelle
-    AffectationAcademique:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        enseignant:
-          type: integer
-        enseignant_nom:
-          type: string
-          readOnly: true
-        module:
-          type: integer
-        module_nom:
-          type: string
-          readOnly: true
-        classe:
-          type: integer
-        classe_nom:
-          type: string
-          readOnly: true
-      required:
-      - id
-      - enseignant
-      - module
-      - classe
-    AffectationAcademiqueRequest:
-      type: object
-      properties:
-        enseignant:
-          type: integer
-        module:
-          type: integer
-        classe:
-          type: integer
-      required:
-      - enseignant
-      - module
-      - classe
-    AcademicInscription:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        etudiant:
-          type: integer
-        etudiant_nom:
-          type: string
-          readOnly: true
-        classe:
-          type: integer
-          nullable: true
-        classe_nom:
-          type: string
-          readOnly: true
-        niveau:
-          type: integer
-        niveau_nom:
-          type: string
-          readOnly: true
-        annee_academique:
-          type: string
-        annee_academique_ref:
-          type: integer
-          nullable: true
-        annee_academique_libelle:
-          type: string
-          readOnly: true
-        date_inscription:
-          type: string
-          format: date
-          readOnly: true
-      required:
-      - id
-      - etudiant
-      - niveau
-      - annee_academique
-    AcademicInscriptionRequest:
-      type: object
-      properties:
-        etudiant:
-          type: integer
-        classe:
-          type: integer
-          nullable: true
-        niveau:
-          type: integer
-        annee_academique:
-          type: string
-        annee_academique_ref:
-          type: integer
-          nullable: true
-      required:
-      - etudiant
-      - niveau
-      - annee_academique
-    AcademicNote:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        etudiant:
-          type: integer
-        etudiant_nom:
-          type: string
-          readOnly: true
-        classe:
-          type: integer
-          nullable: true
-        classe_nom:
-          type: string
-          readOnly: true
-        module:
-          type: integer
-        module_nom:
-          type: string
-          readOnly: true
-        evaluation:
-          type: integer
-          nullable: true
-        evaluation_nom:
-          type: string
-          readOnly: true
-        session:
-          type: string
-        annee_academique:
-          type: string
-        note_cc:
-          type: string
-          nullable: true
-        note_sn:
-          type: string
-          nullable: true
-        note_tp:
-          type: string
-          nullable: true
-        note_rattrapage:
-          type: string
-          nullable: true
-        note_finale:
-          type: string
-          nullable: true
-      required:
-      - id
-      - etudiant
-      - module
-      - session
-      - annee_academique
-    AcademicNoteRequest:
-      type: object
-      properties:
-        etudiant:
-          type: integer
-        classe:
-          type: integer
-          nullable: true
-        module:
-          type: integer
-        evaluation:
-          type: integer
-          nullable: true
-        session:
-          type: string
-        annee_academique:
-          type: string
-        note_cc:
-          type: string
-          nullable: true
-        note_sn:
-          type: string
-          nullable: true
-        note_tp:
-          type: string
-          nullable: true
-        note_rattrapage:
-          type: string
-          nullable: true
-      required:
-      - etudiant
-      - module
-      - session
-      - annee_academique
-    FraisAcademique:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        classe:
-          type: integer
-        classe_nom:
-          type: string
-          readOnly: true
-        libelle:
-          type: string
-        montant:
-          type: string
-        obligatoire:
-          type: boolean
-        date_echeance:
-          type: string
-          format: date
-          nullable: true
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-      required:
-      - id
-      - classe
-      - libelle
-      - montant
-    FraisAcademiqueRequest:
-      type: object
-      properties:
-        classe:
-          type: integer
-        libelle:
-          type: string
-        montant:
-          type: string
-        obligatoire:
-          type: boolean
-        date_echeance:
-          type: string
-          format: date
-          nullable: true
-      required:
-      - classe
-      - libelle
-      - montant
-    AcademicPaiement:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        etudiant:
-          type: integer
-        etudiant_nom:
-          type: string
-          readOnly: true
-        formation:
-          type: integer
-          nullable: true
-        formation_nom:
-          type: string
-          readOnly: true
-        frais:
-          type: integer
-          nullable: true
-        frais_libelle:
-          type: string
-          readOnly: true
-        classe_nom:
-          type: string
-          readOnly: true
-        montant_du:
-          type: string
-          nullable: true
-        montant_paye:
-          type: string
-        solde_restant:
-          type: string
-          nullable: true
-        moyen_paiement:
-          type: string
-          nullable: true
-        justificatif:
-          type: string
-          nullable: true
-        date_paiement:
-          type: string
-          format: date-time
-          readOnly: true
-      required:
-      - id
-      - etudiant
-      - montant_paye
-    AcademicPaiementRequest:
-      type: object
-      properties:
-        etudiant:
-          type: integer
-        frais:
-          type: integer
-          nullable: true
-        montant_paye:
-          type: string
-        moyen_paiement:
-          type: string
-          nullable: true
-      required:
-      - etudiant
-      - montant_paye
-    AcademicEmploiDuTemps:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        formation:
-          type: integer
-        formation_nom:
-          type: string
-          readOnly: true
-        niveau:
-          type: integer
-          nullable: true
-        niveau_nom:
-          type: string
-          readOnly: true
-        classe:
-          type: integer
-          nullable: true
-        classe_nom:
-          type: string
-          readOnly: true
-        module:
-          type: integer
-        module_nom:
-          type: string
-          readOnly: true
-        formateur:
-          type: integer
-        formateur_nom:
-          type: string
-          readOnly: true
-        jour:
-          type: string
-        heure_debut:
-          type: string
-          format: time
-        heure_fin:
-          type: string
-          format: time
-        salle:
-          type: string
-      required:
-      - id
-      - formation
-      - module
-      - formateur
-      - jour
-      - heure_debut
-      - heure_fin
-      - salle
-    AcademicEmploiDuTempsRequest:
-      type: object
-      properties:
-        formation:
-          type: integer
-        niveau:
-          type: integer
-          nullable: true
-        classe:
-          type: integer
-          nullable: true
-        module:
-          type: integer
-        formateur:
-          type: integer
-        jour:
-          type: string
-        heure_debut:
-          type: string
-          format: time
-        heure_fin:
-          type: string
-          format: time
-        salle:
-          type: string
-      required:
-      - formation
-      - module
-      - formateur
-      - jour
-      - heure_debut
-      - heure_fin
-      - salle

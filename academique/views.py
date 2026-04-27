@@ -1,22 +1,25 @@
-from rest_framework import viewsets
-from rest_framework.decorators import action
-from rest_framework.exceptions import ValidationError
-from rest_framework.response import Response
-from django.http import HttpResponse
-from django.db import transaction
-from django.utils.http import content_disposition_header
-from django.utils.text import get_valid_filename
-from django.utils import timezone
-import openpyxl
-from openpyxl.styles import Font
 import io
 import traceback
 
+import openpyxl
+from django.db import transaction
+from django.db.models import Q
+from django.http import HttpResponse
+from django.utils import timezone
+from django.utils.http import content_disposition_header
+from django.utils.text import get_valid_filename
+from openpyxl.styles import Font
+from rest_framework import status, viewsets
+from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
+
+from emploidutemps.models import EmploiDuTemps
 from etudiants.models import Etudiant, Inscription
+from formations.models import Formation, Niveau
+from modules.models import Module
 from notes.models import Note
 from paiements.models import Frais, Paiement
-from emploidutemps.models import EmploiDuTemps
-from formations.models import Formation, Niveau
 
 from .models import (
     Affectation,
@@ -27,9 +30,9 @@ from .models import (
     Evaluation,
     Faculte,
     Filiere,
+    PreInscription,
     Semestre,
     Specialite,
-    PreInscription,
 )
 from .serializers import (
     AcademicEmploiDuTempsSerializer,
@@ -39,21 +42,30 @@ from .serializers import (
     AffectationSerializer,
     AnneeAcademiqueSerializer,
     ClasseSerializer,
+    CourseSerializer,
     CycleSerializer,
     DomaineSerializer,
     EvaluationSerializer,
     FaculteSerializer,
     FiliereSerializer,
     FraisSerializer,
+    LevelSerializer,
+    PreInscriptionSerializer,
     SemestreSerializer,
     SpecialiteSerializer,
-    PreInscriptionSerializer,
 )
 
 
-class FaculteViewSet(viewsets.ModelViewSet):
-    queryset = Faculte.objects.all()
+class OptimizedModelViewSet(viewsets.ModelViewSet):
+    search_fields = ()
+    ordering_fields = "__all__"
+
+
+class FaculteViewSet(OptimizedModelViewSet):
+    queryset = Faculte.objects.prefetch_related("domaines").all()
     serializer_class = FaculteSerializer
+    search_fields = ("nom", "code", "description")
+    ordering = ("nom",)
 
     @action(detail=True, methods=["get"], url_path="domaines")
     def domaines(self, request, pk=None):
@@ -61,19 +73,25 @@ class FaculteViewSet(viewsets.ModelViewSet):
         return Response(serializer.data)
 
 
-class DomaineViewSet(viewsets.ModelViewSet):
-    queryset = Domaine.objects.select_related("faculte").all()
+class DomaineViewSet(OptimizedModelViewSet):
+    queryset = Domaine.objects.select_related("faculte").prefetch_related("filieres").all()
     serializer_class = DomaineSerializer
+    filterset_fields = ("faculte",)
+    search_fields = ("nom", "code", "description", "faculte__nom")
+    ordering = ("faculte__nom", "nom")
 
     @action(detail=True, methods=["get"], url_path="filieres")
     def filieres(self, request, pk=None):
-        serializer = FiliereSerializer(self.get_object().filieres.all(), many=True)
+        serializer = FiliereSerializer(self.get_object().filieres.select_related("formation").all(), many=True)
         return Response(serializer.data)
 
 
-class FiliereViewSet(viewsets.ModelViewSet):
-    queryset = Filiere.objects.select_related("domaine", "formation").all()
+class FiliereViewSet(OptimizedModelViewSet):
+    queryset = Filiere.objects.select_related("domaine", "domaine__faculte", "formation").prefetch_related("specialites")
     serializer_class = FiliereSerializer
+    filterset_fields = ("domaine", "domaine__faculte", "formation")
+    search_fields = ("nom", "code", "description", "domaine__nom", "formation__intitule")
+    ordering = ("domaine__nom", "nom")
 
     @action(detail=True, methods=["get"], url_path="specialites")
     def specialites(self, request, pk=None):
@@ -81,49 +99,129 @@ class FiliereViewSet(viewsets.ModelViewSet):
         return Response(serializer.data)
 
 
-class SpecialiteViewSet(viewsets.ModelViewSet):
-    queryset = Specialite.objects.select_related("filiere").all()
+class SpecialiteViewSet(OptimizedModelViewSet):
+    queryset = Specialite.objects.select_related("filiere", "filiere__domaine").prefetch_related("cycles").all()
     serializer_class = SpecialiteSerializer
+    filterset_fields = ("filiere", "filiere__domaine")
+    search_fields = ("nom", "code", "description", "filiere__nom")
+    ordering = ("filiere__nom", "nom")
+
+    @action(detail=True, methods=["get"], url_path="cycles")
+    def cycles(self, request, pk=None):
+        serializer = CycleSerializer(self.get_object().cycles.all(), many=True)
+        return Response(serializer.data)
 
 
-class CycleViewSet(viewsets.ModelViewSet):
-    queryset = Cycle.objects.select_related("specialite").all()
+class CycleViewSet(OptimizedModelViewSet):
+    queryset = Cycle.objects.select_related("specialite", "specialite__filiere").prefetch_related("niveaux").all()
     serializer_class = CycleSerializer
+    filterset_fields = ("specialite", "specialite__filiere")
+    search_fields = ("nom", "code", "description", "specialite__nom")
+    ordering = ("specialite__nom", "ordre", "nom")
+
+    @action(detail=True, methods=["get"], url_path="levels")
+    def levels(self, request, pk=None):
+        serializer = LevelSerializer(self.get_object().niveaux.prefetch_related("modules").all(), many=True)
+        return Response(serializer.data)
 
 
-class AnneeAcademiqueViewSet(viewsets.ModelViewSet):
-    queryset = AnneeAcademique.objects.all()
+class LevelViewSet(OptimizedModelViewSet):
+    queryset = Niveau.objects.select_related("formation", "cycle", "cycle__specialite").prefetch_related("modules").all()
+    serializer_class = LevelSerializer
+    filterset_fields = ("formation", "cycle", "cycle__specialite")
+    search_fields = ("nom", "formation__intitule", "cycle__nom", "cycle__specialite__nom")
+    ordering = ("formation__intitule", "nom")
+
+    @action(detail=True, methods=["get"], url_path="courses")
+    def courses(self, request, pk=None):
+        niveau = self.get_object()
+        modules = niveau.modules.all()
+        if not modules.exists():
+            modules = niveau.formation.modules.all()
+        serializer = CourseSerializer(modules, many=True)
+        return Response(serializer.data)
+
+
+class CourseViewSet(OptimizedModelViewSet):
+    queryset = Module.objects.prefetch_related("niveaux", "formations").all()
+    serializer_class = CourseSerializer
+    filterset_fields = ("has_tp",)
+    search_fields = ("nom",)
+    ordering = ("nom",)
+
+
+class AnneeAcademiqueViewSet(OptimizedModelViewSet):
+    queryset = AnneeAcademique.objects.prefetch_related("semestres", "classes").all()
     serializer_class = AnneeAcademiqueSerializer
+    filterset_fields = ("est_active",)
+    search_fields = ("libelle", "description")
+    ordering = ("-libelle",)
 
 
-class ClasseViewSet(viewsets.ModelViewSet):
-    queryset = Classe.objects.select_related("specialite", "cycle", "niveau", "annee_academique").prefetch_related("modules")
+class ClasseViewSet(OptimizedModelViewSet):
+    queryset = (
+        Classe.objects.select_related(
+            "specialite",
+            "specialite__filiere",
+            "cycle",
+            "niveau",
+            "niveau__formation",
+            "annee_academique",
+        )
+        .prefetch_related("modules")
+        .all()
+    )
     serializer_class = ClasseSerializer
+    filterset_fields = ("specialite", "cycle", "niveau", "annee_academique")
+    search_fields = (
+        "nom",
+        "description",
+        "specialite__nom",
+        "cycle__nom",
+        "niveau__nom",
+        "annee_academique__libelle",
+    )
+    ordering = ("annee_academique__libelle", "nom")
 
 
-class SemestreViewSet(viewsets.ModelViewSet):
+class SemestreViewSet(OptimizedModelViewSet):
     queryset = Semestre.objects.select_related("annee_academique").all()
     serializer_class = SemestreSerializer
+    filterset_fields = ("annee_academique", "ordre")
+    search_fields = ("nom", "description", "annee_academique__libelle")
+    ordering = ("annee_academique__libelle", "ordre")
 
 
-class EvaluationViewSet(viewsets.ModelViewSet):
+class EvaluationViewSet(OptimizedModelViewSet):
     queryset = Evaluation.objects.select_related("classe", "module", "semestre").all()
     serializer_class = EvaluationSerializer
+    filterset_fields = ("classe", "module", "semestre", "type_evaluation")
+    search_fields = ("libelle", "description", "classe__nom", "module__nom")
+    ordering = ("-date_evaluation", "libelle")
 
 
-class AffectationViewSet(viewsets.ModelViewSet):
+class AffectationViewSet(OptimizedModelViewSet):
     queryset = Affectation.objects.select_related("enseignant", "module", "classe").all()
     serializer_class = AffectationSerializer
+    filterset_fields = ("enseignant", "module", "classe")
+    search_fields = ("enseignant__nom", "module__nom", "classe__nom")
+    ordering = ("classe__nom", "module__nom")
 
 
-class AcademicInscriptionViewSet(viewsets.ModelViewSet):
+class AcademicInscriptionViewSet(OptimizedModelViewSet):
     queryset = Inscription.objects.select_related("etudiant", "classe", "niveau", "annee_academique_ref").all()
     serializer_class = AcademicInscriptionSerializer
+    filterset_fields = ("classe", "niveau", "annee_academique_ref")
+    search_fields = ("etudiant__nom", "classe__nom", "niveau__nom", "annee_academique")
+    ordering = ("-date_inscription",)
 
 
-class AcademicNoteViewSet(viewsets.ModelViewSet):
+class AcademicNoteViewSet(OptimizedModelViewSet):
     queryset = Note.objects.select_related("etudiant", "evaluation", "classe", "module").all()
     serializer_class = AcademicNoteSerializer
+    filterset_fields = ("module", "classe", "evaluation", "session")
+    search_fields = ("etudiant__nom", "module__nom", "classe__nom", "session")
+    ordering = ("etudiant__nom",)
 
     @action(detail=False, methods=["get"], url_path="par-module")
     def par_module(self, request):
@@ -131,7 +229,7 @@ class AcademicNoteViewSet(viewsets.ModelViewSet):
         session = request.query_params.get("session")
 
         if not module_id or not session:
-            return Response({"error": "module_id et session requis"}, status=400)
+            return Response({"detail": "module_id et session sont requis."}, status=status.HTTP_400_BAD_REQUEST)
 
         notes = (
             Note.objects.filter(module_id=module_id, session=session)
@@ -139,9 +237,8 @@ class AcademicNoteViewSet(viewsets.ModelViewSet):
             .order_by("etudiant__nom")
         )
 
-        data = []
-        for note in notes:
-            data.append({
+        data = [
+            {
                 "id": note.id,
                 "etudiant_id": note.etudiant_id,
                 "etudiant_nom": note.etudiant.nom,
@@ -156,7 +253,9 @@ class AcademicNoteViewSet(viewsets.ModelViewSet):
                 "note_finale": note.note_finale,
                 "note_sur_20": float(note.note_finale) if note.note_finale is not None else None,
                 "module_has_tp": bool(getattr(note.module, "has_tp", False)),
-            })
+            }
+            for note in notes
+        ]
         return Response(data)
 
     @action(detail=False, methods=["get"], url_path="par-filiere-niveau")
@@ -165,12 +264,15 @@ class AcademicNoteViewSet(viewsets.ModelViewSet):
         session = request.query_params.get("session")
 
         if not filiere_id or not session:
-            return Response({"error": "filiere_id et session requis"}, status=400)
+            return Response(
+                {"detail": "filiere_id et session sont requis."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         try:
             formation = Formation.objects.get(pk=filiere_id)
         except Formation.DoesNotExist:
-            return Response({"error": "Filière introuvable"}, status=404)
+            return Response({"detail": "Filière introuvable."}, status=status.HTTP_404_NOT_FOUND)
 
         niveaux = list(Niveau.objects.filter(formation=formation).order_by("id"))
         data = {
@@ -181,86 +283,86 @@ class AcademicNoteViewSet(viewsets.ModelViewSet):
         }
 
         for niveau in niveaux:
-            modules = list(niveau.modules.all())
-            if not modules:
-                modules = list(formation.modules.all())
-
-            inscriptions = (
-                Inscription.objects.filter(niveau=niveau, etudiant__filiere=formation)
-                .select_related("etudiant")
-            )
-            etudiants = [i.etudiant for i in inscriptions]
-
+            modules = list(niveau.modules.all()) or list(formation.modules.all())
+            inscriptions = Inscription.objects.filter(niveau=niveau).select_related("etudiant")
             etudiants_data = []
-            for etudiant in etudiants:
+
+            for inscription in inscriptions:
+                etudiant = inscription.etudiant
                 notes = []
                 total_coeff = 0
                 total_points = 0.0
 
-                for m in modules:
+                for module in modules:
                     note = (
-                        Note.objects.filter(etudiant=etudiant, module=m, session=session)
+                        Note.objects.filter(etudiant=etudiant, module=module, session=session)
                         .select_related("module")
                         .first()
                     )
                     note_sur_20 = float(note.note_finale) if note and note.note_finale is not None else None
-                    coeff = getattr(m, "coefficient", 1) or 1
+                    coeff = getattr(module, "coefficient", 1) or 1
+
                     if note_sur_20 is not None:
                         total_coeff += coeff
                         total_points += note_sur_20 * coeff
 
-                    notes.append({
-                        "module_id": m.id,
-                        "module_nom": m.nom,
-                        "module_has_tp": bool(getattr(m, "has_tp", False)),
-                        "note_cc": note.note_cc if note else None,
-                        "note_sn": note.note_sn if note else None,
-                        "note_tp": note.note_tp if note else None,
-                        "note_rattrapage": note.note_rattrapage if note else None,
-                        "note_finale": note.note_finale if note else None,
-                        "note_sur_20": note_sur_20,
-                    })
+                    notes.append(
+                        {
+                            "module_id": module.id,
+                            "module_nom": module.nom,
+                            "module_has_tp": bool(getattr(module, "has_tp", False)),
+                            "note_cc": note.note_cc if note else None,
+                            "note_sn": note.note_sn if note else None,
+                            "note_tp": note.note_tp if note else None,
+                            "note_rattrapage": note.note_rattrapage if note else None,
+                            "note_finale": note.note_finale if note else None,
+                            "note_sur_20": note_sur_20,
+                        }
+                    )
 
                 moyenne_niveau = round(total_points / total_coeff, 2) if total_coeff > 0 else None
-                etudiants_data.append({
-                    "etudiant_id": etudiant.id,
-                    "etudiant_nom": etudiant.nom,
-                    "etudiant_matricule": etudiant.matricule,
-                    "moyenne_niveau": moyenne_niveau,
-                    "notes": notes,
-                })
+                etudiants_data.append(
+                    {
+                        "etudiant_id": etudiant.id,
+                        "etudiant_nom": etudiant.nom,
+                        "etudiant_matricule": etudiant.matricule,
+                        "moyenne_niveau": moyenne_niveau,
+                        "notes": notes,
+                    }
+                )
 
-            etudiants_data.sort(key=lambda x: (x["moyenne_niveau"] is None, -(x["moyenne_niveau"] or 0)))
-            for idx, e in enumerate(etudiants_data, start=1):
-                e["rang"] = idx
+            etudiants_data.sort(key=lambda item: (item["moyenne_niveau"] is None, -(item["moyenne_niveau"] or 0)))
+            for index, item in enumerate(etudiants_data, start=1):
+                item["rang"] = index
 
-            data["niveaux"].append({
-                "niveau_id": niveau.id,
-                "niveau_nom": niveau.nom,
-                "modules": [{"id": m.id, "nom": m.nom, "has_tp": bool(getattr(m, "has_tp", False))} for m in modules],
-                "etudiants": etudiants_data,
-            })
+            data["niveaux"].append(
+                {
+                    "niveau_id": niveau.id,
+                    "niveau_nom": niveau.nom,
+                    "modules": [
+                        {"id": module.id, "nom": module.nom, "has_tp": bool(getattr(module, "has_tp", False))}
+                        for module in modules
+                    ],
+                    "etudiants": etudiants_data,
+                }
+            )
 
         return Response(data)
 
-    # ✅ Action v2 pour récupérer les notes d’un étudiant dans tous ses modules (par session)
     @action(detail=True, methods=["get"], url_path="details")
     def details(self, request, pk=None):
         session = request.query_params.get("session")
-
         if not session:
-            return Response({"error": "session requis"}, status=400)
+            return Response({"detail": "session est requis."}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
             etudiant = Etudiant.objects.get(pk=pk)
         except Etudiant.DoesNotExist:
-            return Response({"error": "Étudiant introuvable"}, status=404)
+            return Response({"detail": "Étudiant introuvable."}, status=status.HTTP_404_NOT_FOUND)
 
         notes = Note.objects.filter(etudiant=etudiant, session=session).select_related("module")
-
-        data = []
-        for note in notes:
-            data.append({
+        data = [
+            {
                 "id": note.id,
                 "etudiant_id": etudiant.id,
                 "session": note.session,
@@ -273,131 +375,114 @@ class AcademicNoteViewSet(viewsets.ModelViewSet):
                 "note_finale": note.note_finale,
                 "note_sur_20": float(note.note_finale) if note.note_finale is not None else None,
                 "module_has_tp": bool(getattr(note.module, "has_tp", False)),
-            })
-
+            }
+            for note in notes
+        ]
         return Response(data)
 
     @action(detail=False, methods=["get"], url_path="export-template")
     def export_template(self, request):
         evaluation_id = request.query_params.get("evaluation")
         if not evaluation_id:
-            return Response({"error": "evaluation_id is required"}, status=400)
-        
+            return Response({"detail": "evaluation_id est requis."}, status=status.HTTP_400_BAD_REQUEST)
+
         try:
             evaluation = Evaluation.objects.get(pk=evaluation_id)
-            inscriptions = Inscription.objects.filter(classe=evaluation.classe).select_related("etudiant")
-            
-            wb = openpyxl.Workbook()
-            ws = wb.active
-            ws.title = "Saisie des Notes"
-            
-            # Headers
-            headers = ["ID Étudiant", "Matricule", "Nom", "Note (Sur 20)"]
-            ws.append(headers)
-            
-            # Data
-            for insc in inscriptions:
-                ws.append([
-                    insc.etudiant.id,
-                    insc.etudiant.matricule,
-                    insc.etudiant.nom,
-                    "" # Empty note for fill-in
-                ])
-            
-            # Formatting (optional but nice)
-            for cell in ws[1]:
+            inscriptions = (
+                Inscription.objects.filter(
+                    Q(classe=evaluation.classe)
+                    | Q(
+                        classe__isnull=True,
+                        niveau=evaluation.classe.niveau,
+                        annee_academique_ref=evaluation.classe.annee_academique,
+                    )
+                )
+                .select_related("etudiant")
+                .distinct()
+                .order_by("etudiant__nom")
+            )
+
+            workbook = openpyxl.Workbook()
+            worksheet = workbook.active
+            worksheet.title = "Saisie des Notes"
+            worksheet.append(["ID Étudiant", "Matricule", "Nom", "Note (Sur 20)"])
+
+            for inscription in inscriptions:
+                worksheet.append([inscription.etudiant.id, inscription.etudiant.matricule, inscription.etudiant.nom, ""])
+
+            for cell in worksheet[1]:
                 cell.font = Font(bold=True)
-            
+
             output = io.BytesIO()
-            wb.save(output)
+            workbook.save(output)
             output.seek(0)
-            
-            raw_filename = f"Modele_Notes_{evaluation.classe.nom}_{evaluation.libelle}.xlsx"
-            filename = get_valid_filename(raw_filename)
-            if not filename.lower().endswith(".xlsx"):
-                filename = f"{filename}.xlsx"
+
+            filename = get_valid_filename(f"Modele_Notes_{evaluation.classe.nom}_{evaluation.libelle}.xlsx")
             response = HttpResponse(
                 output.read(),
-                content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             )
             response["Content-Disposition"] = content_disposition_header(True, filename)
             return response
-            
         except Evaluation.DoesNotExist:
-            return Response({"error": "Evaluation not found"}, status=404)
-        except Exception as e:
+            return Response({"detail": "Évaluation introuvable."}, status=status.HTTP_404_NOT_FOUND)
+        except Exception as exc:
             print(traceback.format_exc())
-            return Response({"error": f"Erreur interne: {str(e)}"}, status=500)
+            return Response({"detail": f"Erreur interne: {exc}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     @action(detail=False, methods=["get"], url_path="export-template-niveau")
     def export_template_niveau(self, request):
-        """
-        Export Excel pour saisie des notes par filière + niveau:
-        - Colonnes: ID, Matricule, Nom, puis par module: CC, SN, (TP si has_tp)
-        - 1ère ligne = clés techniques (pour import), 2ème ligne = libellés (lisibles)
-        """
         filiere_id = request.query_params.get("filiere")
         niveau_id = request.query_params.get("niveau")
         session = request.query_params.get("session")
 
         if not filiere_id or not niveau_id or not session:
-            return Response({"error": "filiere, niveau et session sont requis"}, status=400)
+            return Response(
+                {"detail": "filiere, niveau et session sont requis."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         try:
             formation = Formation.objects.get(pk=filiere_id)
             niveau = Niveau.objects.get(pk=niveau_id, formation=formation)
         except Formation.DoesNotExist:
-            return Response({"error": "Filière introuvable"}, status=404)
+            return Response({"detail": "Filière introuvable."}, status=status.HTTP_404_NOT_FOUND)
         except Niveau.DoesNotExist:
-            return Response({"error": "Niveau introuvable pour cette filière"}, status=404)
+            return Response({"detail": "Niveau introuvable pour cette filière."}, status=status.HTTP_404_NOT_FOUND)
 
-        # Modules: priorité aux modules du niveau, sinon ceux de la formation.
-        modules = list(niveau.modules.all())
-        if not modules:
-            modules = list(formation.modules.all())
+        modules = list(niveau.modules.all()) or list(formation.modules.all())
 
-        inscriptions = (
-            Inscription.objects.filter(niveau=niveau, etudiant__filiere=formation)
-            .select_related("etudiant")
-            .order_by("etudiant__nom")
-        )
+        workbook = openpyxl.Workbook()
+        worksheet = workbook.active
+        worksheet.title = "Saisie des Notes"
 
-        wb = openpyxl.Workbook()
-        ws = wb.active
-        ws.title = "Saisie des Notes"
-
-        # Ligne 1 (technique)
         tech_headers = ["etudiant_id", "matricule", "nom"]
-        # Ligne 2 (affichage)
         display_headers = ["ID Étudiant", "Matricule", "Nom"]
 
-        for m in modules:
-            tech_headers.extend([f"module_{m.id}_cc", f"module_{m.id}_sn"])
-            display_headers.extend([f"{m.nom} - CC", f"{m.nom} - SN"])
-            if bool(getattr(m, "has_tp", False)):
-                tech_headers.append(f"module_{m.id}_tp")
-                display_headers.append(f"{m.nom} - TP")
+        for module in modules:
+            tech_headers.extend([f"module_{module.id}_cc", f"module_{module.id}_sn"])
+            display_headers.extend([f"{module.nom} - CC", f"{module.nom} - SN"])
+            if bool(getattr(module, "has_tp", False)):
+                tech_headers.append(f"module_{module.id}_tp")
+                display_headers.append(f"{module.nom} - TP")
 
-        ws.append(tech_headers)
-        ws.append(display_headers)
+        worksheet.append(tech_headers)
+        worksheet.append(display_headers)
 
-        # Gras sur la ligne d'affichage
-        for cell in ws[2]:
+        for cell in worksheet[2]:
             cell.font = Font(bold=True)
 
-        # Data à partir de la ligne 3
-        for insc in inscriptions:
-            ws.append([insc.etudiant.id, insc.etudiant.matricule, insc.etudiant.nom] + ([""] * (len(tech_headers) - 3)))
+        for inscription in Inscription.objects.filter(niveau=niveau).select_related("etudiant").order_by("etudiant__nom"):
+            worksheet.append(
+                [inscription.etudiant.id, inscription.etudiant.matricule, inscription.etudiant.nom]
+                + ([""] * (len(tech_headers) - 3))
+            )
 
         output = io.BytesIO()
-        wb.save(output)
+        workbook.save(output)
         output.seek(0)
 
-        raw_filename = f"Modele_Notes_{formation.intitule}_{niveau.nom}_{session}.xlsx"
-        filename = get_valid_filename(raw_filename)
-        if not filename.lower().endswith(".xlsx"):
-            filename = f"{filename}.xlsx"
-
+        filename = get_valid_filename(f"Modele_Notes_{formation.intitule}_{niveau.nom}_{session}.xlsx")
         response = HttpResponse(
             output.read(),
             content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -409,121 +494,107 @@ class AcademicNoteViewSet(viewsets.ModelViewSet):
     def import_notes(self, request):
         evaluation_id = request.data.get("evaluation")
         excel_file = request.FILES.get("file")
-        
+
         if not evaluation_id or not excel_file:
-            return Response({"error": "evaluation and file are required"}, status=400)
-        
+            return Response({"detail": "evaluation et file sont requis."}, status=status.HTTP_400_BAD_REQUEST)
+
         try:
             evaluation = Evaluation.objects.get(pk=evaluation_id)
-            wb = openpyxl.load_workbook(excel_file)
-            ws = wb.active
-            
+            workbook = openpyxl.load_workbook(excel_file)
+            worksheet = workbook.active
+
             success_count = 0
             errors = []
-            
-            # Header mapping check
-            # Row 1 is headers. Data starts from Row 2.
-            for row in ws.iter_rows(min_row=2, values_only=True):
-                # Compat: older templates had 5 cols (with Prénom), newer have 4.
+
+            for row in worksheet.iter_rows(min_row=2, values_only=True):
                 values = list(row)
                 if len(values) >= 5:
-                    etudiant_id, matricule, nom, _prenom, note_val = values[:5]
+                    etudiant_id, _matricule, _nom, _prenom, note_value = values[:5]
                 else:
-                    etudiant_id, matricule, nom, note_val = (values + [None] * 4)[:4]
-                
-                if etudiant_id is None:
+                    etudiant_id, _matricule, _nom, note_value = (values + [None] * 4)[:4]
+
+                if etudiant_id in (None, "") or note_value in (None, ""):
                     continue
-                
-                if note_val is None or note_val == "":
-                    continue
-                
+
                 try:
-                    # Update or Create Note
-                    # We use note_cc as the target for simplified import
-                    note_obj, created = Note.objects.update_or_create(
+                    Note.objects.update_or_create(
                         etudiant_id=etudiant_id,
                         evaluation=evaluation,
                         defaults={
                             "module": evaluation.module,
                             "classe": evaluation.classe,
-                            "note_cc": float(note_val),
+                            "note_cc": float(note_value),
                             "session": evaluation.semestre.nom if evaluation.semestre else "Semestre 1",
-                            "annee_academique": evaluation.classe.annee_academique.libelle
-                        }
+                            "annee_academique": evaluation.classe.annee_academique.libelle,
+                        },
                     )
                     success_count += 1
-                except Exception as e:
-                    errors.append(f"Erreur étudiant ID {etudiant_id}: {str(e)}")
-            
-            return Response({
-                "message": f"{success_count} notes importées avec succès.",
-                "errors": errors
-            })
-            
+                except Exception as exc:
+                    errors.append(f"Erreur étudiant ID {etudiant_id}: {exc}")
+
+            return Response({"message": f"{success_count} notes importées avec succès.", "errors": errors})
         except Evaluation.DoesNotExist:
-            return Response({"error": "Evaluation not found"}, status=404)
-        except Exception as e:
+            return Response({"detail": "Évaluation introuvable."}, status=status.HTTP_404_NOT_FOUND)
+        except Exception as exc:
             print(traceback.format_exc())
-            return Response({"error": f"Erreur lors de la lecture du fichier: {str(e)}"}, status=500)
+            return Response(
+                {"detail": f"Erreur lors de la lecture du fichier: {exc}"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
 
     @action(detail=False, methods=["post"], url_path="import-notes-niveau")
     def import_notes_niveau(self, request):
-        """
-        Import Excel généré par export_template_niveau.
-        Attendu: filiere, niveau, session, file.
-        """
         filiere_id = request.data.get("filiere")
         niveau_id = request.data.get("niveau")
         session = request.data.get("session")
         excel_file = request.FILES.get("file")
 
         if not filiere_id or not niveau_id or not session or not excel_file:
-            return Response({"error": "filiere, niveau, session et file sont requis"}, status=400)
+            return Response(
+                {"detail": "filiere, niveau, session et file sont requis."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         try:
             formation = Formation.objects.get(pk=filiere_id)
             niveau = Niveau.objects.get(pk=niveau_id, formation=formation)
         except Formation.DoesNotExist:
-            return Response({"error": "Filière introuvable"}, status=404)
+            return Response({"detail": "Filière introuvable."}, status=status.HTTP_404_NOT_FOUND)
         except Niveau.DoesNotExist:
-            return Response({"error": "Niveau introuvable pour cette filière"}, status=404)
+            return Response({"detail": "Niveau introuvable pour cette filière."}, status=status.HTTP_404_NOT_FOUND)
 
         try:
-            wb = openpyxl.load_workbook(excel_file)
-            ws = wb.active
+            workbook = openpyxl.load_workbook(excel_file)
+            worksheet = workbook.active
+            tech_headers = [cell.value for cell in worksheet[1]]
 
-            # Ligne 1 = headers techniques
-            tech_headers = [c.value for c in ws[1]]
             if not tech_headers or tech_headers[:3] != ["etudiant_id", "matricule", "nom"]:
-                return Response({"error": "Template invalide (en-têtes techniques manquants)."}, status=400)
+                return Response(
+                    {"detail": "Template invalide: en-têtes techniques manquants."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
-            # Mapping colonnes -> (module_id, champ)
             col_map = {}
-            for idx, key in enumerate(tech_headers, start=1):
-                if not isinstance(key, str):
-                    continue
-                if key.startswith("module_") and ("_cc" in key or "_sn" in key or "_tp" in key):
-                    # module_{id}_{cc|sn|tp}
+            for index, key in enumerate(tech_headers, start=1):
+                if isinstance(key, str) and key.startswith("module_") and any(suffix in key for suffix in ("_cc", "_sn", "_tp")):
                     parts = key.split("_")
                     if len(parts) == 3 and parts[1].isdigit():
-                        col_map[idx] = (int(parts[1]), parts[2])
+                        col_map[index] = (int(parts[1]), parts[2])
 
             success = 0
             errors = []
 
-            # Data commence ligne 3
-            for row in ws.iter_rows(min_row=3, values_only=False):
+            for row in worksheet.iter_rows(min_row=3, values_only=False):
                 etudiant_id = row[0].value
                 if etudiant_id in (None, ""):
                     continue
 
                 for col_idx, (module_id, field) in col_map.items():
-                    cell = row[col_idx - 1]
-                    val = cell.value
-                    if val in (None, ""):
+                    value = row[col_idx - 1].value
+                    if value in (None, ""):
                         continue
                     try:
-                        note_obj, _created = Note.objects.update_or_create(
+                        note_obj, _ = Note.objects.update_or_create(
                             etudiant_id=int(etudiant_id),
                             module_id=module_id,
                             session=session,
@@ -535,108 +606,147 @@ class AcademicNoteViewSet(viewsets.ModelViewSet):
                                     "libelle",
                                     "2024-2025",
                                 ),
-                                field: float(val),
+                                field: float(value),
                             },
                         )
-                        # Mettre à jour d'autres champs saisis dans la même ligne (cc/sn/tp)
-                        # sans écraser les valeurs déjà présentes via update_or_create ci-dessus.
-                        # On re-sauve pour déclencher le calcul automatique de note_finale.
                         note_obj.save()
                         success += 1
-                    except Exception as e:
-                        errors.append(f"Étudiant {etudiant_id}, module {module_id} ({field}): {str(e)}")
+                    except Exception as exc:
+                        errors.append(f"Étudiant {etudiant_id}, module {module_id} ({field}): {exc}")
 
-            return Response({
-                "message": f"Import terminé. {success} valeurs importées.",
-                "errors": errors,
-            })
-        except Exception as e:
+            return Response({"message": f"Import terminé. {success} valeurs importées.", "errors": errors})
+        except Exception as exc:
             print(traceback.format_exc())
-            return Response({"error": f"Erreur lors de la lecture du fichier: {str(e)}"}, status=500)
+            return Response(
+                {"detail": f"Erreur lors de la lecture du fichier: {exc}"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
 
 
-class FraisViewSet(viewsets.ModelViewSet):
+class FraisViewSet(OptimizedModelViewSet):
     queryset = Frais.objects.select_related("classe").all()
     serializer_class = FraisSerializer
 
 
-class AcademicPaiementViewSet(viewsets.ModelViewSet):
+class AcademicPaiementViewSet(OptimizedModelViewSet):
     queryset = Paiement.objects.select_related("etudiant", "formation", "frais", "frais__classe").all()
     serializer_class = AcademicPaiementSerializer
 
 
-class AcademicEmploiDuTempsViewSet(viewsets.ModelViewSet):
+class AcademicEmploiDuTempsViewSet(OptimizedModelViewSet):
     queryset = EmploiDuTemps.objects.select_related("classe", "formation", "niveau", "module", "formateur").all()
     serializer_class = AcademicEmploiDuTempsSerializer
 
-class PreInscriptionViewSet(viewsets.ModelViewSet):
-    queryset = PreInscription.objects.select_related("filiere_souhaitee", "niveau_souhaite").all()
+
+class PreInscriptionViewSet(OptimizedModelViewSet):
+    queryset = PreInscription.objects.select_related("filiere_souhaitee", "formation_souhaitee", "niveau_souhaite").all()
     serializer_class = PreInscriptionSerializer
+    filterset_fields = ("statut", "filiere_souhaitee", "formation_souhaitee", "niveau_souhaite")
+    search_fields = ("nom_candidat", "prenom_candidat", "email", "telephone")
+    ordering = ("-created_at",)
 
     @action(detail=True, methods=["post"], url_path="approve")
     def approve(self, request, pk=None):
-        pre = self.get_object()
-        with transaction.atomic():
-            pre.statut = "APPROUVEE"
-            pre.save()
-            self._create_etudiant_and_inscription(pre)
+        preinscription = self.get_object()
+        serializer = self.get_serializer(preinscription, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        montant_inscription = serializer.validated_data.get("montant_inscription_verse")
+        montant_formation = serializer.validated_data.get("montant_formation_verse")
 
-        etudiant = Etudiant.objects.filter(email=pre.email).first()
-        has_inscription = Inscription.objects.filter(etudiant__email=pre.email).exists()
-        return Response({
-            "message": "Pré-inscription approuvée et synchronisée.",
-            "preinscription_id": pre.id,
-            "etudiant_id": etudiant.id if etudiant else None,
-            "inscription_created": bool(has_inscription),
-        })
+        with transaction.atomic():
+            preinscription.statut = "APPROUVEE"
+            preinscription.save(update_fields=["statut", "updated_at"])
+            self._create_etudiant_and_inscription(preinscription, montant_inscription, montant_formation)
+
+        etudiant = Etudiant.objects.filter(email=preinscription.email).first()
+        has_inscription = Inscription.objects.filter(etudiant__email=preinscription.email).exists()
+        return Response(
+            {
+                "message": "Pré-inscription approuvée et synchronisée.",
+                "preinscription_id": preinscription.id,
+                "etudiant_id": etudiant.id if etudiant else None,
+                "inscription_created": bool(has_inscription),
+            }
+        )
+
+    @action(detail=True, methods=["post"], url_path="reject")
+    def reject(self, request, pk=None):
+        preinscription = self.get_object()
+        preinscription.statut = "REJETEE"
+        preinscription.save(update_fields=["statut", "updated_at"])
+        return Response(
+            {
+                "message": "Pré-inscription désapprouvée.",
+                "preinscription_id": preinscription.id,
+            }
+        )
 
     def perform_update(self, serializer):
-        """
-        Quand une pré-inscription passe à APPROUVEE, on crée automatiquement:
-        - un Etudiant (si inexistant, identifié par email)
-        - une Inscription pour l'année académique active
-        """
-        pre = self.get_object()
+        montant_inscription = serializer.validated_data.get("montant_inscription_verse")
+        montant_formation = serializer.validated_data.get("montant_formation_verse")
+        previous_status = getattr(serializer.instance, "statut", None)
         with transaction.atomic():
             instance = serializer.save()
-            new_status = instance.statut
+            if previous_status != "APPROUVEE" and instance.statut == "APPROUVEE":
+                self._create_etudiant_and_inscription(instance, montant_inscription, montant_formation)
 
-            # Idempotent: si APPROUVEE, on s'assure que l'étudiant + l'inscription existent.
-            if new_status == "APPROUVEE":
-                self._create_etudiant_and_inscription(instance)
+    def _create_payment_records(self, etudiant, montant_inscription=None, montant_formation=None):
+        if not etudiant or not etudiant.filiere:
+            return
 
-    def _create_etudiant_and_inscription(self, pre: PreInscription):
-        filiere = pre.filiere_souhaitee
-        formation = getattr(filiere, "formation", None) if filiere else None
+        if montant_inscription in ("", None) or montant_inscription == 0:
+            montant_inscription = None
+        if montant_formation in ("", None) or montant_formation == 0:
+            montant_formation = None
+
+        formation = etudiant.filiere
+        if montant_inscription is not None:
+            Paiement.objects.create(
+                etudiant=etudiant,
+                formation=formation,
+                paiement_type="INSCRIPTION",
+                montant_paye=montant_inscription,
+            )
+        if montant_formation is not None:
+            Paiement.objects.create(
+                etudiant=etudiant,
+                formation=formation,
+                paiement_type="FORMATION",
+                montant_paye=montant_formation,
+            )
+
+    def _create_etudiant_and_inscription(self, preinscription, montant_inscription=None, montant_formation=None):
+        formation = preinscription.formation_souhaitee or getattr(preinscription.filiere_souhaitee, "formation", None)
         if not formation:
-            raise ValidationError({
-                "filiere_souhaitee": "Impossible d'inscrire: la filière choisie n'est pas liée à une formation."
-            })
+            raise ValidationError(
+                {
+                    "formation_souhaitee": "Impossible d'inscrire: la formation choisie n'est pas liée à une filière valide.",
+                    "filiere_souhaitee": "Impossible d'inscrire: la formation choisie n'est pas liée à une filière valide.",
+                }
+            )
 
         annee = AnneeAcademique.objects.filter(est_active=True).order_by("-libelle").first()
         annee_libelle = annee.libelle if annee else str(timezone.now().year)
 
-        # Etudiant est unique par email (modèle Etudiant.email unique=True)
         etudiant, created = Etudiant.objects.get_or_create(
-            email=pre.email,
+            email=preinscription.email,
             defaults={
-                # Le modèle Etudiant n'a pas de champ "prenom" → on concatène dans nom.
-                "nom": f"{pre.nom_candidat} {pre.prenom_candidat}".strip(),
-                "contact": pre.telephone,
+                "nom": f"{preinscription.nom_candidat} {preinscription.prenom_candidat}".strip(),
+                "contact": preinscription.telephone,
                 "filiere": formation,
                 "statut": "Inscrit",
             },
         )
 
         if not created:
-            # On met à jour les infos de base si besoin
             changed = False
-            full_name = f"{pre.nom_candidat} {pre.prenom_candidat}".strip()
+            full_name = f"{preinscription.nom_candidat} {preinscription.prenom_candidat}".strip()
+
             if full_name and etudiant.nom != full_name:
                 etudiant.nom = full_name
                 changed = True
-            if pre.telephone and etudiant.contact != pre.telephone:
-                etudiant.contact = pre.telephone
+            if preinscription.telephone and etudiant.contact != preinscription.telephone:
+                etudiant.contact = preinscription.telephone
                 changed = True
             if etudiant.filiere_id != formation.id:
                 etudiant.filiere = formation
@@ -644,17 +754,16 @@ class PreInscriptionViewSet(viewsets.ModelViewSet):
             if etudiant.statut != "Inscrit":
                 etudiant.statut = "Inscrit"
                 changed = True
+
             if changed:
                 etudiant.save()
 
-        # Inscription: seulement si le niveau est renseigné.
-        if pre.niveau_souhaite_id:
+        if preinscription.niveau_souhaite_id:
             Inscription.objects.get_or_create(
                 etudiant=etudiant,
-                niveau=pre.niveau_souhaite,
+                niveau=preinscription.niveau_souhaite,
                 annee_academique=annee_libelle,
-                defaults={
-                    "annee_academique_ref": annee,
-                    "classe": None,
-                },
+                defaults={"annee_academique_ref": annee, "classe": None},
             )
+
+        self._create_payment_records(etudiant, montant_inscription, montant_formation)

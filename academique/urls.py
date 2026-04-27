@@ -9,12 +9,14 @@ from .views import (
     AffectationViewSet,
     AnneeAcademiqueViewSet,
     ClasseViewSet,
+    CourseViewSet,
     CycleViewSet,
     DomaineViewSet,
     EvaluationViewSet,
     FaculteViewSet,
     FiliereViewSet,
     FraisViewSet,
+    LevelViewSet,
     SemestreViewSet,
     SpecialiteViewSet,
     PreInscriptionViewSet,
@@ -26,6 +28,8 @@ router.register(r"domaines", DomaineViewSet, basename="academique-domaine")
 router.register(r"filieres", FiliereViewSet, basename="academique-filiere")
 router.register(r"specialites", SpecialiteViewSet, basename="academique-specialite")
 router.register(r"cycles", CycleViewSet, basename="academique-cycle")
+router.register(r"levels", LevelViewSet, basename="academique-level")
+router.register(r"courses", CourseViewSet, basename="academique-course")
 router.register(r"annees-academiques", AnneeAcademiqueViewSet, basename="academique-annee")
 router.register(r"classes", ClasseViewSet, basename="academique-classe")
 router.register(r"semestres", SemestreViewSet, basename="academique-semestre")

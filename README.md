@@ -14,7 +14,7 @@
   - `POST /api/v2/pre-inscriptions/` (formulaire public, inclure `filiere_souhaitee` et `niveau_souhaite`)
   - `POST /api/v2/pre-inscriptions/{id}/approve/` (admin: approuver + synchroniser Etudiant/Inscription)
 
-- **Notes (par filière + niveau)**
+- **Notes (par formation + niveau)**
   - `GET /api/v2/notes/export-template-niveau/?filiere=<idFormation>&niveau=<idNiveau>&session=Semestre 1`
   - `POST /api/v2/notes/import-notes-niveau/` (multipart: `filiere`, `niveau`, `session`, `file`)
   - `GET /api/v2/notes/par-filiere-niveau/?filiere_id=<idFormation>&session=Semestre 1`

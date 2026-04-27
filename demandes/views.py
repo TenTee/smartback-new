@@ -23,6 +23,10 @@ class DemandeRetrieveUpdateDeleteView(generics.RetrieveUpdateDestroyAPIView):
     queryset = DemandeArticle.objects.all()
     serializer_class = DemandeSerializer
 
+    def update(self, request, *args, **kwargs):
+        kwargs["partial"] = True
+        return super().update(request, *args, **kwargs)
+
     def perform_update(self, serializer):
         demande = serializer.save()
 

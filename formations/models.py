@@ -7,11 +7,17 @@ class Formation(models.Model):
     intitule = models.CharField(max_length=200)
     duree_mois = models.IntegerField(help_text="Durée de la formation en heures")
     montant = models.DecimalField(
-    max_digits=10,
-    decimal_places=2,
-    default=0,
-    help_text="Montant de la formation en FCFA"
-                                   )
+        max_digits=10,
+        decimal_places=2,
+        default=0,
+        help_text="Montant de la formation en FCFA"
+    )
+    frais_inscription = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0,
+        help_text="Montant des frais d'inscription en FCFA"
+    )
     nombre_niveaux = models.PositiveIntegerField(default=1, help_text="Nombre de niveaux (ex: 3 pour Licence)")
     modules = models.ManyToManyField(Module, related_name="formations", blank=True)  # ✅ relation
 

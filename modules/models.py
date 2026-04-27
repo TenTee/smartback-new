@@ -1,5 +1,11 @@
 from django.db import models
 
+SEMESTRE_CHOICES = [
+    ("Semestre 1", "Semestre 1"),
+    ("Semestre 2", "Semestre 2"),
+]
+
+
 class Module(models.Model):
     nom = models.CharField(max_length=200)
     duree = models.PositiveIntegerField(default=0, help_text="Durée en heures")
@@ -8,6 +14,12 @@ class Module(models.Model):
     pourcentage_cc = models.PositiveIntegerField(default=30, help_text="Pourcentage CC (0-100)")
     pourcentage_sn = models.PositiveIntegerField(default=70, help_text="Pourcentage SN (0-100)")
     pourcentage_tp = models.PositiveIntegerField(default=0, help_text="Pourcentage TP (0-100, si has_tp)")
+    semestre = models.CharField(
+        max_length=20,
+        choices=SEMESTRE_CHOICES,
+        default="Semestre 1",
+        help_text="Semestre auquel appartient le cours",
+    )
 
     def __str__(self):
         return self.nom

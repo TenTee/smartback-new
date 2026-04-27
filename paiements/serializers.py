@@ -8,6 +8,8 @@ class PaiementSerializer(serializers.ModelSerializer):
     frais_libelle = serializers.CharField(source="frais.libelle", read_only=True)
     classe_nom = serializers.CharField(source="frais.classe.nom", read_only=True)
 
+    paiement_type = serializers.CharField(read_only=False)
+
     class Meta:
         model = Paiement
         fields = [
@@ -19,6 +21,7 @@ class PaiementSerializer(serializers.ModelSerializer):
             "frais",
             "frais_libelle",
             "classe_nom",
+            "paiement_type",
             "montant_du",
             "montant_paye",
             "solde_restant",
@@ -26,6 +29,7 @@ class PaiementSerializer(serializers.ModelSerializer):
             "justificatif",     # ✅ champ justificatif
             "date_paiement",
         ]
+        read_only_fields = ["solde_restant", "date_paiement"]
         read_only_fields = ["solde_restant", "date_paiement"]
 
 
@@ -38,4 +42,10 @@ class PaiementAggregatedSerializer(serializers.Serializer):
     montant_du = serializers.DecimalField(max_digits=10, decimal_places=2)
     montant_paye_total = serializers.DecimalField(max_digits=10, decimal_places=2)
     solde_restant = serializers.DecimalField(max_digits=10, decimal_places=2)
+    montant_du_inscription = serializers.DecimalField(max_digits=10, decimal_places=2)
+    montant_paye_inscription_total = serializers.DecimalField(max_digits=10, decimal_places=2)
+    solde_restant_inscription = serializers.DecimalField(max_digits=10, decimal_places=2)
+    montant_du_formation = serializers.DecimalField(max_digits=10, decimal_places=2)
+    montant_paye_formation_total = serializers.DecimalField(max_digits=10, decimal_places=2)
+    solde_restant_formation = serializers.DecimalField(max_digits=10, decimal_places=2)
     derniere_date = serializers.DateTimeField()

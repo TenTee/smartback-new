@@ -51,6 +51,8 @@ class Note(models.Model):
                 self.annee_academique = self.evaluation.semestre.annee_academique.libelle
             else:
                 self.annee_academique = self.evaluation.classe.annee_academique.libelle
+        elif self.module_id:
+            self.session = self.module.semestre
 
         m = self.module
         if m and self.note_cc is not None:

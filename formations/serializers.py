@@ -17,7 +17,7 @@ class FormationSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Formation
-        fields = ["id", "intitule", "duree_mois", "montant", "nombre_niveaux", "modules", "modules_detail", "niveaux_detail"]
+        fields = ["id", "intitule", "duree_mois", "montant", "frais_inscription", "nombre_niveaux", "modules", "modules_detail", "niveaux_detail"]
 
     def create(self, validated_data):
         modules = validated_data.pop('modules', [])
