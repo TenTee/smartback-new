@@ -2,6 +2,7 @@
 from rest_framework import serializers
 from .models import Formation, Niveau
 from modules.serializers import ModuleSerializer
+from paiements.serializers import FormationPaymentPolicySerializer
 
 class NiveauSerializer(serializers.ModelSerializer):
     modules_detail = ModuleSerializer(source="modules", many=True, read_only=True)
@@ -14,10 +15,22 @@ class FormationSerializer(serializers.ModelSerializer):
     # Lecture : détails des modules
     modules_detail = ModuleSerializer(source="modules", many=True, read_only=True)
     niveaux_detail = NiveauSerializer(source="niveaux", many=True, read_only=True)
+    payment_policy = FormationPaymentPolicySerializer(read_only=True)
 
     class Meta:
         model = Formation
-        fields = ["id", "intitule", "duree_mois", "montant", "frais_inscription", "nombre_niveaux", "modules", "modules_detail", "niveaux_detail"]
+        fields = [
+            "id",
+            "intitule",
+            "duree_mois",
+            "montant",
+            "frais_inscription",
+            "nombre_niveaux",
+            "modules",
+            "modules_detail",
+            "niveaux_detail",
+            "payment_policy",
+        ]
 
     def create(self, validated_data):
         modules = validated_data.pop('modules', [])
